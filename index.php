@@ -53,7 +53,7 @@ try {
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Codeloop – Latest Interview Drives & Jobs India 2026</title>
-<meta name="description" content="Find latest interview drives, walk-in jobs, fresher openings, and off-campus hiring across India. Updated daily with verified listings from TCS, Infosys, Wipro and more."/>
+<meta name="description" content="Explore active interview drives, fresher hiring updates, and original interview preparation guides for Indian job seekers. Always verify details on official employer portals."/>
 <meta name="keywords" content="latest interview drives India, walk-in jobs India, fresher jobs 2026, off campus drives India, TCS interview drive, Infosys hiring freshers, Wipro walk-in drive, IT jobs Chennai 2026"/>
 <meta name="author" content="Codeloop"/>
 <meta name="robots" content="index, follow"/>
@@ -280,7 +280,7 @@ try {
     <div class="footer-grid">
       <div class="footer-brand">
         <a href="/" class="logo"><img class="logo-image" src="11zon_cropped.png" alt=""/>Codeloop</a>
-        <p class="footer-desc">Your go-to source for the latest interview drives, walk-ins, and job openings. Updated daily with verified listings from top companies across India.</p>
+        <p class="footer-desc">An independent job-information and interview-preparation resource built in Chennai for Indian graduates and early-career professionals.</p>
         <a class="contact-link social-link" href="https://www.instagram.com/codeloop_yt/" target="_blank" rel="noopener noreferrer">Instagram: @codeloop_yt</a>
         <a class="contact-link social-link" href="https://www.youtube.com/@CodeLoop-SP" target="_blank" rel="noopener noreferrer">YouTube: Codeloop</a>
         <a class="contact-link" href="mailto:codeloop9563@gmail.com">

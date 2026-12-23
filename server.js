@@ -281,8 +281,11 @@ async function renderHomePage(request, response) {
           </div>
         </article>`;
       }).join("")
-      : '<div class="empty-state"><p>No active interview drives right now. Browse our career guides below while new drives are reviewed.</p></div>';
+      : '<div class="empty-state"><div class="empty-icon">📚</div><p>No active interview drives are currently published. Explore our preparation guides below while new openings are reviewed.</p><p style="margin-top:0.5rem;"><a href="/blog" class="blog-all-link">Browse Career Guides →</a></p></div>';
 
+    if (!listings.length) {
+      html = html.replace("<body>", '<body data-ads-suppressed="true">');
+    }
     html = html
       .replace(/(<div class="hstat-val" id="statTotal">)[^<]*(<\/div>)/, `$1${totals.total}$2`)
       .replace(/(<div class="hstat-val" id="statOnline">)[^<]*(<\/div>)/, `$1${totals.online}$2`)

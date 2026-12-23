@@ -82,7 +82,11 @@ function renderCards() {
   const start = (currentPage - 1) * PER_PAGE;
   const items = filtered.slice(start, start + PER_PAGE);
   if (!items.length) {
-    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>No interviews found.</p></div>';
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>${allData.length ? 'No interviews match your current search or filter.' : 'No active interview drives are published right now.'}</p>
+      <p style="margin-top:0.5rem;"><a href="/blog" class="blog-all-link">Explore Interview Guides →</a></p>
+    </div>`;
     document.getElementById('pagination').innerHTML = '';
     return;
   }
