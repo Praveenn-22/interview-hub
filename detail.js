@@ -145,6 +145,14 @@ async function loadListing() {
     const type = normalizedType(listing.type);
     const applyLink = safeExternalUrl(listing.applyLink);
     const cleanDescription = normalizeDescription(listing.description, applyLink);
+    const isCompleteListing = Boolean(applyLink && cleanDescription.length >= 150);
+    document.body.dataset.adsSuppressed = isCompleteListing ? "false" : "true";
+    const topAdHtml = isCompleteListing
+      ? `<div class="ad-banner">
+        <div class="ad-label">Advertisement</div>
+        <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8556272397" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </div>`
+      : "";
     document.title = `${listing.role} at ${listing.company} – CodeLoop`;
 
     mainContent.innerHTML = `
@@ -153,10 +161,7 @@ async function loadListing() {
         <a href="/#listings">Jobs</a><span>›</span>
         <span>${escapeHtml(listing.company)}</span>
       </nav>
-      <div class="ad-banner">
-        <div class="ad-label">Advertisement</div>
-        <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8556272397" data-ad-format="auto" data-full-width-responsive="true"></ins>
-      </div>
+      ${topAdHtml}
       <article class="detail-card">
         <div class="detail-hero">
           <div class="detail-badges">

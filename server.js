@@ -61,7 +61,9 @@ const BLOCKED_STATIC_PATHS = new Set([
   "README.md",
   "XAMPP_SETUP.md",
   "generate-admin-hash.js",
-  "generate-hash.js"
+  "generate-hash.js",
+  "composer.json",
+  "composer.lock"
 ]);
 const BLOCKED_STATIC_DIRS = new Set([
   ".git",
@@ -83,7 +85,13 @@ const BLOCKED_STATIC_EXTENSIONS = new Set([
   ".php",
   ".env",
   ".gz",
-  ".log"
+  ".log",
+  ".bak",
+  ".orig",
+  ".swp",
+  ".yml",
+  ".yaml",
+  ".ini"
 ]);
 const STATIC_ASSET_EXT_RE = /\.(?:css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf)$/i;
 const PUBLIC_CACHE_EXT_RE = /\.(?:css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf)$/i;
@@ -130,8 +138,12 @@ app.use((request, response, next) => {
   response.set({
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
-    "Referrer-Policy": "strict-origin-when-cross-origin"
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
   });
+  if (IS_PROD || request.get("x-forwarded-proto") === "https") {
+    response.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
   const reqPath = request.path || "";
   if (
     reqPath.startsWith("/api/")
@@ -151,7 +163,7 @@ app.use((request, response, next) => {
 
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 8,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: { error: "Too many messages submitted. Please wait 15 minutes or email codeloop9563@gmail.com directly." }
@@ -321,6 +333,13 @@ async function renderDetailPage(request, response) {
     const typeLabel = formatTypeLabel(type);
     const cleanApply = cleanUrl(listing.applyLink);
     const normalizedDesc = normalizeListingDescription(listing.description, cleanApply);
+    const isCompleteListing = Boolean(cleanApply && normalizedDesc.length >= 150);
+    const topAdHtml = isCompleteListing
+      ? `<div class="ad-banner">
+        <div class="ad-label">Advertisement</div>
+        <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8556272397" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </div>`
+      : "";
     const pageTitle = `${listing.role} at ${listing.company} – CodeLoop`;
     const metaDesc = truncateText(`${listing.company} is hiring for ${listing.role}${listing.location ? ` in ${listing.location}` : ""}. ${listing.experience ? `Experience: ${listing.experience}. ` : ""}${normalizedDesc}`, 158);
     const canonicalUrl = `${SITE_URL}/detail?id=${encodeURIComponent(listing.id)}`;
@@ -375,10 +394,7 @@ async function renderDetailPage(request, response) {
         <a href="/#listings">Jobs</a><span>›</span>
         <span>${escapeHtml(listing.company)}</span>
       </nav>
-      <div class="ad-banner">
-        <div class="ad-label">Advertisement</div>
-        <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8556272397" data-ad-format="auto" data-full-width-responsive="true"></ins>
-      </div>
+      ${topAdHtml}
       <article class="detail-card">
         <div class="detail-hero">
           <div class="detail-badges">
@@ -432,6 +448,9 @@ async function renderDetailPage(request, response) {
         </a>`).join("")
       : '<p class="empty-related">No related jobs available.</p>';
 
+    if (!isCompleteListing) {
+      html = html.replace("<body>", '<body data-ads-suppressed="true">');
+    }
     html = html
       .replace(/<title>[\s\S]*?<\/title>/i, seoTags)
       .replace(/<main id="mainContent">[\s\S]*?<\/main>/i, `<main id="mainContent">${mainHtml}</main>`)
@@ -1791,7 +1810,7 @@ app.post("/api/contact", checkSameOrigin, contactLimiter, async (request, respon
   const message = text(request.body && request.body.message, 4000);
 
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
-    response.status(400).json({ error: "Please provide your name, a valid email address, and a message." });
+    response.status(400).json({ error: "Name, a valid email address, and message are required." });
     return;
   }
 

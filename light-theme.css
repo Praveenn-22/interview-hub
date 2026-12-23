@@ -205,11 +205,21 @@ tr:hover td {
 .ad-banner {
   width: 100%;
   max-width: 100%;
-  min-height: 60px;
+  min-height: 0;
+  padding: 0.5rem 0;
+  border: none !important;
+  background: transparent !important;
+  overflow: hidden;
 }
 
+.ad-banner[hidden],
 .ad-banner:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
   display: none !important;
+}
+
+.ad-banner iframe,
+ins.adsbygoogle iframe {
+  max-width: 100% !important;
 }
 
 .adsbygoogle[data-ad-status="unfilled"] {
@@ -218,7 +228,9 @@ tr:hover td {
 
 .adsbygoogle {
   display: block;
+  width: 100%;
   max-width: 100%;
+  overflow: hidden;
 }
 
 pre,

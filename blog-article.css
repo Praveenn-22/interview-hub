@@ -374,16 +374,18 @@ pre code {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
-  min-height: 90px;
-  margin: 1.75rem 0;
-  padding: 1.2rem;
-  border: 1px dashed var(--border);
+  gap: 0.25rem;
+  min-height: 0;
+  margin: 1.5rem 0;
+  padding: 0;
+  border: none;
   border-radius: 10px;
-  background: var(--surface);
+  background: transparent;
   color: var(--muted);
   font-size: 0.7rem;
   text-align: center;
+  overflow: hidden;
+  max-width: 100%;
 }
 
 .ad-label {
@@ -543,6 +545,7 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .wrap > main,
   .wrap > article,
   .wrap > aside {
     min-width: 0;
