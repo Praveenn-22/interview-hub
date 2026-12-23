@@ -5,8 +5,6 @@ const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
 });
-
-
 rl.question("Enter your new admin password: ", async (password) => {
     try {
         if (password.length < 12) {
