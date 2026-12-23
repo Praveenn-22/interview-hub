@@ -13,5 +13,6 @@ try {
     $pdo->query("SELECT 1");
     sendJsonResponse(['status' => 'ok', 'database' => 'connected', 'timestamp' => date('c')]);
 } catch (Exception $e) {
-    sendJsonResponse(['status' => 'unavailable', 'error' => $e->getMessage()], 503);
+    error_log('Health check database probe failed: ' . $e->getMessage());
+    sendJsonResponse(['status' => 'unavailable', 'error' => 'Database unavailable'], 503);
 }

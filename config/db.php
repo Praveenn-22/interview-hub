@@ -15,6 +15,121 @@ define('DB_USER', getenv('DB_USER') ?: 'root');
 define('DB_PASS', getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '');
 
 /**
+ * Checks whether the configured host points to a local development server.
+ */
+function isLocalDbHost($host) {
+    $normalized = strtolower(trim((string)$host));
+    return in_array($normalized, ['127.0.0.1', 'localhost', '::1'], true);
+}
+
+/**
+ * Resolves a trusted CA certificate bundle for verified MySQL TLS connections.
+ * Checks DB_SSL_CA first, then standard system CA bundles (Render/Debian, RHEL, Alpine/macOS).
+ */
+function resolveDbSslCaPath() {
+    $configured = trim((string)(getenv('DB_SSL_CA') ?: ''));
+    if ($configured !== '') {
+        if (!is_file($configured) || !is_readable($configured)) {
+            throw new RuntimeException('Configured DB_SSL_CA certificate file is missing or unreadable.');
+        }
+        return $configured;
+    }
+
+    $candidates = [
+        '/etc/ssl/certs/ca-certificates.crt', // Debian / Ubuntu / Render php:8.2-apache
+        '/etc/pki/tls/certs/ca-bundle.crt',   // RHEL / CentOS / Amazon Linux
+        '/etc/ssl/cert.pem',                  // Alpine / macOS
+        '/etc/ssl/ca-bundle.pem',             // openSUSE / SLES
+    ];
+
+    foreach ($candidates as $path) {
+        if (is_file($path) && is_readable($path)) {
+            return $path;
+        }
+    }
+
+    $curlCa = ini_get('curl.cainfo');
+    if (is_string($curlCa) && $curlCa !== '' && is_file($curlCa) && is_readable($curlCa)) {
+        return $curlCa;
+    }
+
+    $opensslCa = ini_get('openssl.cafile');
+    if (is_string($opensslCa) && $opensslCa !== '' && is_file($opensslCa) && is_readable($opensslCa)) {
+        return $opensslCa;
+    }
+
+    return null;
+}
+
+/**
+ * Determines whether TLS should be enforced for the MySQL connection.
+ * - Enforced when DB_SSL is true/1/yes/require, or when DB_SSL_CA is set.
+ * - Automatically enforced for any non-local host (including TiDB Cloud Serverless).
+ * - Plain local connections remain supported for XAMPP (127.0.0.1 / localhost).
+ * - Refuses to disable TLS against TiDB Cloud endpoints.
+ */
+function shouldUseDbSsl($host, $port) {
+    $envSsl = getenv('DB_SSL');
+    $envCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
+
+    if ($envSsl !== false && trim($envSsl) !== '') {
+        $flag = strtolower(trim($envSsl));
+        if (in_array($flag, ['true', '1', 'yes', 'require'], true)) {
+            return true;
+        }
+        if (in_array($flag, ['false', '0', 'no', 'disable'], true)) {
+            if (stripos((string)$host, 'tidbcloud.com') !== false || (string)$port === '4000') {
+                throw new RuntimeException('Refusing to disable SSL/TLS for TiDB Cloud connection.');
+            }
+            return false;
+        }
+    }
+
+    if ($envCa !== '') {
+        return true;
+    }
+
+    return !isLocalDbHost($host);
+}
+
+/**
+ * Builds PDO options with verified TLS enabled when required.
+ */
+function buildDbPdoOptions($host, $port) {
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ];
+
+    if (shouldUseDbSsl($host, $port)) {
+        $caPath = resolveDbSslCaPath();
+        if ($caPath === null) {
+            throw new RuntimeException('TLS is required for this database connection, but no trusted CA bundle was found. Set DB_SSL_CA to a valid CA certificate path.');
+        }
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+        if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+    }
+
+    return $options;
+}
+
+/**
+ * Sends a safe JSON database error without leaking credentials or internal paths.
+ */
+function sendDatabaseUnavailableResponse($logMessage) {
+    error_log($logMessage);
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'error' => 'Database connection unavailable. Please try again later.'
+    ]);
+    exit;
+}
+
+/**
  * Returns a PDO database connection instance.
  * Automatically initializes database, tables, and missing columns.
  *
@@ -28,17 +143,17 @@ function getDB() {
     }
 
     $charset = 'utf8mb4';
-    $options = [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ];
+    try {
+        $options = buildDbPdoOptions(DB_HOST, DB_PORT);
+    } catch (RuntimeException $sslEx) {
+        sendDatabaseUnavailableResponse('Database TLS configuration error: ' . $sslEx->getMessage());
+    }
 
     try {
         $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=" . $charset;
         $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
     } catch (PDOException $e) {
-        // If database does not exist, auto-create it
+        // If database does not exist, auto-create it (local/dev or privileged DB user)
         if ($e->getCode() == 1049 || strpos($e->getMessage(), 'Unknown database') !== false) {
             try {
                 $serverDsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";charset=" . $charset;
@@ -49,20 +164,10 @@ function getDB() {
                 $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
                 initializeDatabaseSchema($pdo);
             } catch (PDOException $createEx) {
-                http_response_code(500);
-                header('Content-Type: application/json; charset=utf-8');
-                echo json_encode([
-                    'error' => 'Database connection failed. Ensure MySQL is running in XAMPP: ' . $createEx->getMessage()
-                ]);
-                exit;
+                sendDatabaseUnavailableResponse('Database initialization failed: ' . $createEx->getMessage());
             }
         } else {
-            http_response_code(500);
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode([
-                'error' => 'Cannot connect to MySQL database: ' . $e->getMessage() . '. Please verify MySQL is running in XAMPP Control Panel.'
-            ]);
-            exit;
+            sendDatabaseUnavailableResponse('Database connection failed: ' . $e->getMessage());
         }
     }
 

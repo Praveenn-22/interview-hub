@@ -1,5 +1,11 @@
 FROM php:8.2-apache
 
+# Install trusted CA certificates for verified TLS connections (e.g., TiDB Cloud)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && update-ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 # Enable Apache modules
 RUN a2enmod rewrite headers
 
