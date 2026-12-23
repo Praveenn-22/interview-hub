@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Top 25 SQL Interview Questions &amp; Answers for Freshers (2026) – CodeLoop</title>
+<meta name="description" content="Prepare for database rounds with 25 essential SQL interview questions and real query examples covering JOINs, GROUP BY, subqueries, window functions, indexing, and ACID properties."/>
+<meta name="author" content="CodeLoop"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="https://codeloopyt.site/blog/sql-interview-questions"/>
+<meta property="og:title" content="Top 25 SQL Interview Questions &amp; Answers for Freshers (2026)"/>
+<meta property="og:description" content="25 practical SQL interview questions with exact queries and explanations for IT freshers and junior developers."/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://codeloopyt.site/blog/sql-interview-questions"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Top 25 SQL Interview Questions & Answers for Freshers (2026)","author":{"@type":"Organization","name":"CodeLoop"},"publisher":{"@type":"Organization","name":"CodeLoop","url":"https://codeloopyt.site/"},"datePublished":"2026-12-23","dateModified":"2026-12-23","mainEntityOfPage":"https://codeloopyt.site/blog/sql-interview-questions","description":"25 practical SQL interview questions and answers with real query examples for freshers and junior developers."}
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4688273676746522" crossorigin="anonymous"></script>
+<script src="/ads.js" defer></script>
+<link rel="stylesheet" href="/blog-article.css"/>
+<link rel="stylesheet" href="/light-theme.css"/>
+<link rel="stylesheet" href="/user-header.css"/>
+<script src="/user-header.js" defer></script>
+</head>
+<body>
+<header><div class="header-inner">
+  <a href="/" class="logo">Code<span>Loop</span></a>
+  <nav class="nav-menu" aria-label="Main navigation"><a href="/">Home</a><a href="/blog" class="active">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></nav>
+</div></header>
+
+<div class="wrap">
+  <article>
+    <a href="/blog" class="back-to-blog">← Back to Career Guides</a>
+    <div class="breadcrumb"><a href="/">Home</a><span>›</span><a href="/blog">Blog</a><span>›</span>SQL</div>
+    <div class="cat-badge">Technical · SQL</div>
+    <h1>Top 25 SQL Interview Questions &amp; <span>Answers</span> for Freshers (2026)</h1>
+    <div class="article-meta">
+      <span class="meta-item">📅 December 2026</span>
+      <span class="meta-item">⏱ 11 min read</span>
+      <span class="meta-item">👤 CodeLoop Editorial Team</span>
+      <span class="meta-item">🏷️ SQL &amp; DBMS</span>
+    </div>
+
+    <div class="intro"><p>Almost every software engineering, data analyst, QA, and support interview in India tests SQL fundamentals. Interviewers rarely stop at definitions — they ask you to write live queries for duplicates, Nth highest salary, JOIN outputs, and aggregations. This guide walks through 25 frequently asked SQL questions with clean, accurate answers and working examples.</p></div>
+
+    <h2>Section 1: SQL Fundamentals &amp; Commands</h2>
+    <div class="qa"><div class="qa-q">1. What is the difference between DELETE, TRUNCATE, and DROP?</div>
+    <div class="qa-a"><code>DELETE</code> removes selected rows using a <code>WHERE</code> clause, logs each row deletion, fires triggers, and can be rolled back inside a transaction. <code>TRUNCATE</code> removes all rows quickly, resets auto-increment counters in most engines, and keeps the table structure intact. <code>DROP</code> deletes both the data and the table definition completely.</div></div>
+
+    <div class="qa"><div class="qa-q">2. What is the difference between WHERE and HAVING?</div>
+    <div class="qa-a"><code>WHERE</code> filters individual rows <strong>before</strong> grouping and cannot use aggregate functions like <code>SUM()</code> or <code>COUNT()</code>. <code>HAVING</code> filters grouped results <strong>after</strong> <code>GROUP BY</code> is evaluated.<pre><code>SELECT department, COUNT(*) AS emp_count
+FROM employees
+WHERE active = 1
+GROUP BY department
+HAVING COUNT(*) >= 5;</code></pre></div></div>
+
+    <div class="qa"><div class="qa-q">3. What is the logical order of execution of a SQL SELECT query?</div>
+    <div class="qa-a">SQL executes logically in this order: <code>FROM</code> / <code>JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>DISTINCT</code> → <code>ORDER BY</code> → <code>LIMIT</code> / <code>OFFSET</code>. Knowing this explains why column aliases created in <code>SELECT</code> usually cannot be referenced in <code>WHERE</code>.</div></div>
+
+    <div class="qa"><div class="qa-q">4. What are Primary Key, Foreign Key, and Unique Key?</div>
+    <div class="qa-a">A <strong>Primary Key</strong> uniquely identifies each row, forbids <code>NULL</code> values, and a table can have only one. A <strong>Unique Key</strong> also enforces distinct values, allows <code>NULL</code> (behavior varies slightly by engine), and a table may have multiple unique constraints. A <strong>Foreign Key</strong> links a column in one table to a primary/unique key in another table to enforce referential integrity.</div></div>
+
+    <div class="qa"><div class="qa-q">5. How does NULL behave in SQL comparisons?</div>
+    <div class="qa-a"><code>NULL</code> means unknown or missing, not zero or an empty string. Therefore <code>col = NULL</code> evaluates to UNKNOWN (never true). Always check using <code>IS NULL</code> or <code>IS NOT NULL</code>.</div></div>
+
+    <h2>Section 2: JOINs &amp; Relationships</h2>
+    <div class="qa"><div class="qa-q">6. Explain INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN.</div>
+    <div class="qa-a"><code>INNER JOIN</code> returns only rows matching in both tables. <code>LEFT JOIN</code> returns all rows from the left table plus matching right rows (<code>NULL</code> where unmatched). <code>RIGHT JOIN</code> does the reverse. <code>FULL OUTER JOIN</code> returns all rows from both tables (in MySQL, simulate it with <code>LEFT JOIN ... UNION RIGHT JOIN ...</code>).</div></div>
+
+    <div class="qa"><div class="qa-q">7. What is a SELF JOIN and when do you use it?</div>
+    <div class="qa-a">A self join joins a table to itself using aliases — commonly to match employees with their managers:<pre><code>SELECT e.name AS employee, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.id;</code></pre></div></div>
+
+    <div class="qa"><div class="qa-q">8. What is the difference between UNION and UNION ALL?</div>
+    <div class="qa-a"><code>UNION</code> combines result sets from two compatible <code>SELECT</code> queries and removes duplicate rows (which requires sorting/hashing). <code>UNION ALL</code> retains duplicates and is faster when you already know results are distinct or want every row kept.</div></div>
+
+    <div class="qa"><div class="qa-q">9. How do you find rows in Table A that do not exist in Table B?</div>
+    <div class="qa-a">Use a <code>LEFT JOIN ... IS NULL</code> pattern or <code>NOT EXISTS</code>:<pre><code>SELECT a.*
+FROM customers a
+LEFT JOIN orders b ON a.id = b.customer_id
+WHERE b.customer_id IS NULL;</code></pre></div></div>
+
+    <div class="qa"><div class="qa-q">10. What happens if a JOIN condition is accidentally omitted?</div>
+    <div class="qa-a">You get a Cartesian product (<code>CROSS JOIN</code>) where every row of the first table combines with every row of the second table — turning two 1,000-row tables into 1,000,000 rows.</div></div>
+
+    <div class="ad-banner"><div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle ad-slot" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8221230477" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+
+    <h2>Section 3: Classic Live Query Questions</h2>
+    <div class="qa"><div class="qa-q">11. Write a SQL query to find the second highest salary.</div>
+    <div class="qa-a"><pre><code>SELECT MAX(salary) AS second_highest
+FROM employees
+WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>This safely handles duplicate top salaries and returns <code>NULL</code> if fewer than two distinct salaries exist.</div></div>
+
+    <div class="qa"><div class="qa-q">12. How do you find duplicate emails in a users table?</div>
+    <div class="qa-a"><pre><code>SELECT email, COUNT(*) AS occurrences
+FROM users
+GROUP BY email
+HAVING COUNT(*) &gt; 1;</code></pre></div></div>
+
+    <div class="qa"><div class="qa-q">13. Find the Nth highest salary using a window function.</div>
+    <div class="qa-a"><pre><code>SELECT DISTINCT salary
+FROM (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM employees
+) ranked
+WHERE rnk = 3;</code></pre>Use <code>DENSE_RANK()</code> rather than <code>ROW_NUMBER()</code> when ties should share the same rank without skipping positions.</div></div>
+
+    <div class="qa"><div class="qa-q">14. Explain ROW_NUMBER(), RANK(), and DENSE_RANK().</div>
+    <div class="qa-a">For salaries <code>[100, 90, 90, 80]</code>: <code>ROW_NUMBER()</code> assigns 1, 2, 3, 4; <code>RANK()</code> assigns 1, 2, 2, 4 (skips 3); <code>DENSE_RANK()</code> assigns 1, 2, 2, 3 (no gap).</div></div>
+
+    <div class="qa"><div class="qa-q">15. How do you count employees in every department, including departments with zero employees?</div>
+    <div class="qa-a">Start from the <code>departments</code> table and use <code>LEFT JOIN</code> with <code>COUNT(e.id)</code> (not <code>COUNT(*)</code>, which would return 1 for empty departments):<pre><code>SELECT d.name, COUNT(e.id) AS total_employees
+FROM departments d
+LEFT JOIN employees e ON d.id = e.department_id
+GROUP BY d.id, d.name;</code></pre></div></div>
+
+    <div class="qa"><div class="qa-q">16. How do you get the highest-paid employee in each department?</div>
+    <div class="qa-a"><pre><code>WITH ranked AS (
+  SELECT name, department_id, salary,
+         DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rnk
+  FROM employees
+)
+SELECT name, department_id, salary
+FROM ranked
+WHERE rnk = 1;</code></pre></div></div>
+
+    <div class="qa"><div class="qa-q">17. What is a CTE (Common Table Expression)?</div>
+    <div class="qa-a">A CTE defined with <code>WITH</code> creates a readable, named temporary result set scoped to a single SQL statement. It is cleaner than deeply nested subqueries and supports recursion for hierarchical data such as org charts.</div></div>
+
+    <div class="qa"><div class="qa-q">18. Difference between COUNT(*), COUNT(1), and COUNT(column)?</div>
+    <div class="qa-a"><code>COUNT(*)</code> and <code>COUNT(1)</code> count all matching rows including rows containing <code>NULL</code> values. <code>COUNT(column)</code> counts only rows where that specific column is <strong>not</strong> <code>NULL</code>.</div></div>
+
+    <h2>Section 4: Database Design, Normalization &amp; Performance</h2>
+    <div class="qa"><div class="qa-q">19. Explain 1NF, 2NF, and 3NF briefly.</div>
+    <div class="qa-a"><strong>1NF:</strong> Atomic values in each cell, no repeating groups. <strong>2NF:</strong> In 1NF and every non-key attribute depends on the whole composite primary key (no partial dependency). <strong>3NF:</strong> In 2NF and no non-key attribute depends on another non-key attribute (no transitive dependency).</div></div>
+
+    <div class="qa"><div class="qa-q">20. What are ACID properties?</div>
+    <div class="qa-a"><strong>Atomicity:</strong> All steps in a transaction succeed or none do. <strong>Consistency:</strong> Database moves from one valid state to another. <strong>Isolation:</strong> Concurrent transactions do not corrupt each other's view. <strong>Durability:</strong> Committed data survives power loss or crashes.</div></div>
+
+    <div class="qa"><div class="qa-q">21. What is an index and when can it hurt performance?</div>
+    <div class="qa-a">An index (typically a B-tree) speeds up lookups, <code>JOIN</code>s, and sorting on indexed columns without scanning the full table. However, every extra index uses disk space and slows down <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> operations because the index must stay updated.</div></div>
+
+    <div class="qa"><div class="qa-q">22. Clustered vs Non-Clustered Index?</div>
+    <div class="qa-a">A clustered index defines the physical storage order of the table rows themselves (only one per table; in MySQL InnoDB, the primary key is the clustered index). A non-clustered index stores a separate sorted structure containing key values and pointers back to rows.</div></div>
+
+    <div class="qa"><div class="qa-q">23. What is SQL injection and how do you prevent it?</div>
+    <div class="qa-a">SQL injection happens when untrusted user input is concatenated directly into SQL strings, letting attackers alter the query logic. Always prevent it using <strong>parameterized queries / prepared statements</strong> — never string concatenation.</div></div>
+
+    <div class="qa"><div class="qa-q">24. Difference between OLTP and OLAP?</div>
+    <div class="qa-a"><strong>OLTP</strong> (Online Transaction Processing) handles fast, frequent read/write operations on normalized data (e.g., banking apps, job portals). <strong>OLAP</strong> (Online Analytical Processing) runs heavy reporting and aggregation queries across historical denormalized data (data warehouses).</div></div>
+
+    <div class="qa"><div class="qa-q">25. How do you optimize a slow SELECT query?</div>
+    <div class="qa-a">Inspect the execution plan using <code>EXPLAIN</code>, select only needed columns instead of <code>SELECT *</code>, add composite indexes matching <code>WHERE</code>/<code>JOIN</code>/<code>ORDER BY</code> clauses, avoid wrapping indexed columns in functions (e.g., <code>YEAR(created_at) = 2026</code>), and paginate large results.</div></div>
+
+    <div class="ad-banner"><div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle ad-slot" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8556272397" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+  </article>
+  <aside class="sidebar">
+    <div class="widget"><div class="widget-header">📚 More Guides</div><div class="widget-body">
+      <a href="/blog/java-interview-questions" class="sa"><div class="sa-icon">☕</div><div><div class="sa-title">Top 60 Java Interview Questions</div><div class="sa-sub">⏱ 14 min</div></div></a>
+      <a href="/blog/hr-interview-questions" class="sa"><div class="sa-icon">🤝</div><div><div class="sa-title">Top 25 HR Interview Questions</div><div class="sa-sub">⏱ 12 min</div></div></a>
+      <a href="/blog/crack-technical-interview" class="sa"><div class="sa-icon">💻</div><div><div class="sa-title">Crack Technical Interviews</div><div class="sa-sub">⏱ 10 min</div></div></a>
+      <a href="/blog/how-to-spot-fake-job-offers" class="sa"><div class="sa-icon">🛡️</div><div><div class="sa-title">Spot Fake Job Offers</div><div class="sa-sub">⏱ 8 min</div></div></a>
+      <a href="/blog/aptitude-test-tips" class="sa"><div class="sa-icon">🧮</div><div><div class="sa-title">Clear Aptitude Tests</div><div class="sa-sub">⏱ 9 min</div></div></a>
+    </div></div>
+    <div class="ad-banner"><div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle ad-slot" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8061448376" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+  </aside>
+</div>
+<footer><div class="fc">© 2026 CodeLoop · <a href="/">Home</a> · <a href="/blog">Blog</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></div></footer>
+</body></html>

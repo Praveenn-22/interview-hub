@@ -91,7 +91,7 @@ $pageTitle = $listing ? htmlspecialchars($listing['role'] . ' at ' . $listing['c
 
       <div class="ad-banner">
         <div class="ad-label">Advertisement</div>
-        <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="2233445566" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8556272397" data-ad-format="auto" data-full-width-responsive="true"></ins>
       </div>
 
       <div class="detail-card">
@@ -148,7 +148,7 @@ $pageTitle = $listing ? htmlspecialchars($listing['role'] . ' at ' . $listing['c
             <h3>Ready to Apply?</h3>
             <p>Click below to visit the official application page for this position at <?= htmlspecialchars($listing['company']) ?>.</p>
             <?php if (!empty($listing['applyLink'])): ?>
-              <a class="btn-apply" href="<?= htmlspecialchars($listing['applyLink']) ?>" target="_blank" rel="noopener">🚀 Apply Now on Official Site</a>
+              <a class="btn-apply" href="<?= htmlspecialchars($listing['applyLink']) ?>" target="_blank" rel="noopener noreferrer">Apply on Official Portal →</a>
             <?php else: ?>
               <span class="apply-unavailable">No direct link available. Contact the company directly.</span>
             <?php endif; ?>
@@ -165,7 +165,7 @@ $pageTitle = $listing ? htmlspecialchars($listing['role'] . ' at ' . $listing['c
   <aside class="sidebar">
     <div class="ad-banner">
       <div class="ad-label">Advertisement</div>
-      <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="1122334455" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8061448376" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
     <div class="sidebar-widget">
       <div class="widget-header">🔗 Related Listings</div>
@@ -182,10 +182,6 @@ $pageTitle = $listing ? htmlspecialchars($listing['role'] . ' at ' . $listing['c
           <p class="empty-related">No related listings.</p>
         <?php endif; ?>
       </div>
-    </div>
-    <div class="ad-banner">
-      <div class="ad-label">Advertisement</div>
-      <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="5566778899" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
   </aside>
 </div>

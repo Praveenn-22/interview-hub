@@ -6,6 +6,7 @@ const bcrypt = require("bcrypt");
 const cookieParser = require("cookie-parser");
 const crypto = require("node:crypto");
 const express = require("express");
+const fs = require("node:fs");
 const rateLimit = require("express-rate-limit");
 const jwt = require("jsonwebtoken");
 const path = require("node:path");
@@ -30,16 +31,62 @@ const JWT_ISSUER = "interviewedge";
 const ADMIN_JWT_AUDIENCE = "interviewedge-admin";
 const USER_JWT_AUDIENCE = "interviewedge-user";
 const ROOT = __dirname;
+const SITE_URL = "https://codeloopyt.site";
+const BLOG_SLUGS = [
+  "hr-interview-questions",
+  "crack-technical-interview",
+  "fresher-resume-tips",
+  "java-interview-questions",
+  "walk-in-interview-tips",
+  "aptitude-test-tips",
+  "how-to-spot-fake-job-offers",
+  "sql-interview-questions"
+];
 const BLOCKED_STATIC_PATHS = new Set([
   ".env",
+  ".htaccess",
+  ".dockerignore",
+  ".gcloudignore",
+  ".gitignore",
   "env.example",
   "server.js",
   "database.js",
+  "database.sql",
   "package.json",
   "package-lock.json",
   "firebase.json",
-  "firestore.rules"
+  "firestore.rules",
+  "Dockerfile",
+  "docker-entrypoint.sh",
+  "README.md",
+  "XAMPP_SETUP.md",
+  "generate-admin-hash.js",
+  "generate-hash.js"
 ]);
+const BLOCKED_STATIC_DIRS = new Set([
+  ".git",
+  ".vscode",
+  "node_modules",
+  "scripts",
+  "sql",
+  "test",
+  "config",
+  "api",
+  "backup-index"
+]);
+const BLOCKED_STATIC_EXTENSIONS = new Set([
+  ".sql",
+  ".md",
+  ".xlsx",
+  ".xls",
+  ".sh",
+  ".php",
+  ".env",
+  ".gz",
+  ".log"
+]);
+const STATIC_ASSET_EXT_RE = /\.(?:css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf)$/i;
+const PUBLIC_CACHE_EXT_RE = /\.(?:css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf)$/i;
 
 function requiredEnvironment(name) {
   const value = process.env[name];
@@ -83,11 +130,317 @@ app.use((request, response, next) => {
   response.set({
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
-    "Referrer-Policy": "same-origin",
-    "Cache-Control": "no-store"
+    "Referrer-Policy": "strict-origin-when-cross-origin"
   });
+  const reqPath = request.path || "";
+  if (
+    reqPath.startsWith("/api/")
+    || reqPath.startsWith("/admin")
+    || reqPath.startsWith("/dashboard")
+    || reqPath.startsWith("/user-login")
+    || reqPath.startsWith("/user-register")
+  ) {
+    response.set("Cache-Control", "no-store");
+  } else if (PUBLIC_CACHE_EXT_RE.test(reqPath)) {
+    response.set("Cache-Control", "public, max-age=3600");
+  } else {
+    response.set("Cache-Control", "public, max-age=300");
+  }
   next();
 });
+
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many messages submitted. Please wait 15 minutes or email codeloop9563@gmail.com directly." }
+});
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeXml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function formatReadableDate(dateStr) {
+  if (!dateStr) return "N/A";
+  const parsed = new Date(`${String(dateStr).slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return String(dateStr);
+  return parsed.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+function formatTypeLabel(type) {
+  const normalized = ["online", "offline", "walkin"].includes(type) ? type : "other";
+  return normalized === "walkin" ? "Walk-in" : normalized.charAt(0).toUpperCase() + normalized.slice(1);
+}
+
+function normalizeListingDescription(description, applyLink) {
+  const raw = String(description || "").trim();
+  if (!raw) return "Detailed interview information was not provided. Verify the opening on the employer's official careers website before applying.";
+  if (cleanUrl(applyLink)) return raw;
+  return raw.replace(
+    /How to apply:\s*the apply link opens a listing page that explains the drive and points to the official application form\./i,
+    "How to apply: No direct external application link is currently attached to this listing. Search for this role title on the company's official careers portal or LinkedIn page, and never pay any fee to apply."
+  );
+}
+
+function truncateText(value, maxLength) {
+  const clean = String(value || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLength) return clean;
+  return `${clean.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`;
+}
+
+function safeJsonLd(data) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+function loadTemplate(filename) {
+  return fs.readFileSync(path.join(ROOT, filename), "utf8");
+}
+
+function send404Page(response) {
+  try {
+    response.status(404).type("html").send(loadTemplate("404.html"));
+  } catch {
+    response.status(404).send("Page not found.");
+  }
+}
+
+async function renderHomePage(request, response) {
+  let html;
+  try {
+    html = loadTemplate("index.html");
+  } catch {
+    response.sendFile(path.join(ROOT, "index.html"));
+    return;
+  }
+  try {
+    const [rows] = await pool.execute(
+      `${LISTING_SELECT} WHERE i.interview_date >= CURDATE() ORDER BY i.created_at DESC`
+    );
+    const listings = rows.map(mapListing);
+    const today = new Date().toISOString().slice(0, 10);
+    const totals = {
+      total: listings.length,
+      online: listings.filter(d => d.type === "online").length,
+      offline: listings.filter(d => d.type === "offline").length,
+      walkin: listings.filter(d => d.type === "walkin").length,
+      today: listings.filter(d => String(d.date || "").slice(0, 10) === today).length
+    };
+    const companyCounts = {};
+    listings.forEach(d => {
+      if (d.company) companyCounts[d.company] = (companyCounts[d.company] || 0) + 1;
+    });
+    const topCompaniesHtml = Object.entries(companyCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 7)
+      .map(([company, count]) => `<div class="company-item" data-company="${encodeURIComponent(company)}" role="button" tabindex="0"><span>${escapeHtml(company)}</span><span class="co-count">${count}</span></div>`)
+      .join("");
+    const cardsHtml = listings.length
+      ? listings.slice(0, 9).map((d, i) => {
+        const type = ["online", "offline", "walkin"].includes(d.type) ? d.type : "other";
+        const desc = truncateText(normalizeListingDescription(d.description, d.applyLink), 180);
+        const tags = (d.skills || []).slice(0, 3).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join("");
+        return `
+        <article class="card card-delay-${i}" data-detail-id="${encodeURIComponent(d.id)}" tabindex="0">
+          <div class="card-meta">
+            <span class="badge badge-co">${escapeHtml(d.company)}</span>
+            <span class="badge badge-${type}">${escapeHtml(formatTypeLabel(type))}</span>
+            <span class="card-date">${escapeHtml(formatReadableDate(d.date))}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(d.role)}</h3>
+          <p class="card-desc">${escapeHtml(desc)}</p>
+          <div class="card-footer">
+            <div class="card-tags">${tags}</div>
+            <a class="card-link" href="/detail?id=${encodeURIComponent(d.id)}">View &amp; Prepare →</a>
+          </div>
+        </article>`;
+      }).join("")
+      : '<div class="empty-state"><p>No active interview drives right now. Browse our career guides below while new drives are reviewed.</p></div>';
+
+    html = html
+      .replace(/(<div class="hstat-val" id="statTotal">)[^<]*(<\/div>)/, `$1${totals.total}$2`)
+      .replace(/(<div class="hstat-val" id="statOnline">)[^<]*(<\/div>)/, `$1${totals.online}$2`)
+      .replace(/(<div class="hstat-val" id="statWalkin">)[^<]*(<\/div>)/, `$1${totals.walkin}$2`)
+      .replace(/(<div class="hstat-val" id="statToday">)[^<]*(<\/div>)/, `$1${totals.today}$2`)
+      .replace(/(<span class="stat-val" id="sw-total">)[^<]*(<\/span>)/, `$1${totals.total}$2`)
+      .replace(/(<span class="stat-val" id="sw-online">)[^<]*(<\/span>)/, `$1${totals.online}$2`)
+      .replace(/(<span class="stat-val" id="sw-offline">)[^<]*(<\/span>)/, `$1${totals.offline}$2`)
+      .replace(/(<span class="stat-val" id="sw-walkin">)[^<]*(<\/span>)/, `$1${totals.walkin}$2`)
+      .replace(/(<span class="stat-val" id="sw-today">)[^<]*(<\/span>)/, `$1${totals.today}$2`)
+      .replace(/<div class="cards-grid" id="cardsGrid">[\s\S]*?<\/div>\s*<div class="pagination"/, `<div class="cards-grid" id="cardsGrid">${cardsHtml}</div>\n\n    <div class="pagination"`)
+      .replace('<div class="widget-bd" id="companyList"></div>', `<div class="widget-bd" id="companyList">${topCompaniesHtml}</div>`);
+  } catch (error) {
+    console.warn("Homepage SSR fallback:", error && error.message ? error.message : error);
+  }
+  response.type("html").send(html);
+}
+
+async function renderDetailPage(request, response) {
+  const id = typeof request.query.id === "string" ? request.query.id.trim() : "";
+  if (!id || !isListingId(id)) {
+    send404Page(response);
+    return;
+  }
+  let html;
+  try {
+    html = loadTemplate("detail.html");
+  } catch {
+    response.sendFile(path.join(ROOT, "detail.html"));
+    return;
+  }
+  try {
+    const [rows] = await pool.execute(
+      `${LISTING_SELECT} WHERE i.id = ? AND i.interview_date >= CURDATE() LIMIT 1`,
+      [id]
+    );
+    if (!rows.length) {
+      send404Page(response);
+      return;
+    }
+    const listing = mapListing(rows[0]);
+    const [relRows] = await pool.execute(
+      `${LISTING_SELECT} WHERE i.id <> ? AND i.interview_date >= CURDATE() ORDER BY i.interview_date DESC LIMIT 6`,
+      [id]
+    );
+    const related = relRows.map(mapListing);
+    const type = ["online", "offline", "walkin"].includes(listing.type) ? listing.type : "other";
+    const typeLabel = formatTypeLabel(type);
+    const cleanApply = cleanUrl(listing.applyLink);
+    const normalizedDesc = normalizeListingDescription(listing.description, cleanApply);
+    const pageTitle = `${listing.role} at ${listing.company} – CodeLoop`;
+    const metaDesc = truncateText(`${listing.company} is hiring for ${listing.role}${listing.location ? ` in ${listing.location}` : ""}. ${listing.experience ? `Experience: ${listing.experience}. ` : ""}${normalizedDesc}`, 158);
+    const canonicalUrl = `${SITE_URL}/detail?id=${encodeURIComponent(listing.id)}`;
+    const datePosted = listing.createdAt ? new Date(listing.createdAt).toISOString().slice(0, 10) : String(listing.date || "").slice(0, 10);
+    const validThrough = String(listing.date || "").slice(0, 10);
+    const jobSchema = {
+      "@context": "https://schema.org",
+      "@type": "JobPosting",
+      title: listing.role,
+      description: normalizedDesc,
+      datePosted,
+      ...(validThrough ? { validThrough: `${validThrough}T23:59:59Z` } : {}),
+      hiringOrganization: {
+        "@type": "Organization",
+        name: listing.company
+      },
+      ...(listing.location ? {
+        jobLocation: {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: listing.location,
+            addressCountry: "IN"
+          }
+        }
+      } : {}),
+      employmentType: type === "walkin" ? "FULL_TIME" : "OTHER",
+      ...(cleanApply ? { directApply: true } : {})
+    };
+    const seoTags = [
+      `<title>${escapeHtml(pageTitle)}</title>`,
+      `<meta name="description" content="${escapeHtml(metaDesc)}"/>`,
+      `<meta name="robots" content="index, follow"/>`,
+      `<link rel="canonical" href="${escapeHtml(canonicalUrl)}"/>`,
+      `<meta property="og:title" content="${escapeHtml(pageTitle)}"/>`,
+      `<meta property="og:description" content="${escapeHtml(metaDesc)}"/>`,
+      `<meta property="og:type" content="article"/>`,
+      `<meta property="og:url" content="${escapeHtml(canonicalUrl)}"/>`,
+      `<script type="application/ld+json">${safeJsonLd(jobSchema)}</script>`
+    ].join("\n");
+
+    const skillsHtml = listing.skills && listing.skills.length
+      ? `<div class="detail-section"><div class="detail-section-title">🛠 Skills Highlighted</div><div class="skills-wrap">${listing.skills.map(skill => `<span class="skill-tag">${escapeHtml(skill)}</span>`).join("")}</div></div>`
+      : "";
+    const applyActionHtml = cleanApply
+      ? `<a class="btn-apply" href="${escapeHtml(cleanApply)}" target="_blank" rel="noopener noreferrer">Apply on Official Portal →</a>`
+      : `<div class="apply-unavailable">No direct application link is currently attached to this entry. Visit <strong>${escapeHtml(listing.company)}</strong>'s official careers page and search for <strong>${escapeHtml(listing.role)}</strong> to confirm availability and apply safely.</div>`;
+
+    const mainHtml = `
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span>›</span>
+        <a href="/#listings">Jobs</a><span>›</span>
+        <span>${escapeHtml(listing.company)}</span>
+      </nav>
+      <div class="ad-banner">
+        <div class="ad-label">Advertisement</div>
+        <ins class="adsbygoogle" data-ad-client="ca-pub-4688273676746522" data-ad-slot="8556272397" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </div>
+      <article class="detail-card">
+        <div class="detail-hero">
+          <div class="detail-badges">
+            <span class="badge badge-company">${escapeHtml(listing.company)}</span>
+            <span class="badge badge-type-${type}">${escapeHtml(typeLabel)}</span>
+          </div>
+          <h1 class="detail-title">${escapeHtml(listing.role)}</h1>
+          <div class="detail-company">${escapeHtml(listing.company)}</div>
+        </div>
+        <div class="detail-meta-grid">
+          <div class="meta-item"><div class="meta-label">📅 Reference / Last Date</div><div class="meta-value accent">${escapeHtml(formatReadableDate(listing.date))}</div></div>
+          <div class="meta-item"><div class="meta-label">📍 Location</div><div class="meta-value">${escapeHtml(listing.location || "N/A")}</div></div>
+          <div class="meta-item"><div class="meta-label">💼 Experience</div><div class="meta-value">${escapeHtml(listing.experience || "N/A")}</div></div>
+          <div class="meta-item"><div class="meta-label">💰 Salary / Package</div><div class="meta-value accent">${escapeHtml(listing.salary || "Not disclosed")}</div></div>
+          <div class="meta-item"><div class="meta-label">🏷️ Mode</div><div class="meta-value">${escapeHtml(typeLabel)}</div></div>
+        </div>
+        ${skillsHtml}
+        <div class="detail-section">
+          <div class="detail-section-title">📄 Role Overview &amp; Preparation Notes</div>
+          <div class="desc-text">${escapeHtml(normalizedDesc).replace(/\n/g, "<br/>")}</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">🛡 Candidate Safety Checklist</div>
+          <ul class="safety-list">
+            <li>Verify role details, eligibility, and closing dates directly on ${escapeHtml(listing.company)}'s official careers website.</li>
+            <li>Never pay registration, training, security-deposit, or interview fees. Legitimate employers do not charge candidates.</li>
+            <li>Review our <a href="/blog/how-to-spot-fake-job-offers">Fake Job Offer &amp; Scam Safety Guide</a> if anything looks suspicious.</li>
+          </ul>
+        </div>
+        <div class="detail-section">
+          <div class="apply-box">
+            <h2>Ready to Apply?</h2>
+            <p>${cleanApply ? `Always confirm details on ${escapeHtml(listing.company)}'s official careers portal before submitting personal documents.` : `Check ${escapeHtml(listing.company)}'s official careers website to apply directly.`}</p>
+            <div id="detailSaveAction"></div>
+            ${applyActionHtml}
+            <p class="save-job-status" id="saveJobStatus" role="status" aria-live="polite"></p>
+            <button class="btn-share" id="shareJobButton" type="button">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share this Role
+            </button>
+          </div>
+        </div>
+      </article>`;
+
+    const relatedHtml = related.length
+      ? related.map(item => `
+        <a class="related-item" href="/detail?id=${encodeURIComponent(item.id)}">
+          <div class="related-company">${escapeHtml(item.company)}</div>
+          <div class="related-role">${escapeHtml(item.role)}</div>
+          <div class="related-date">${escapeHtml(formatReadableDate(item.date))}</div>
+        </a>`).join("")
+      : '<p class="empty-related">No related jobs available.</p>';
+
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/i, seoTags)
+      .replace(/<main id="mainContent">[\s\S]*?<\/main>/i, `<main id="mainContent">${mainHtml}</main>`)
+      .replace(/<div class="widget-body" id="relatedList">[\s\S]*?<\/div>/i, `<div class="widget-body" id="relatedList">${relatedHtml}</div>`);
+  } catch (error) {
+    console.warn("Detail SSR fallback:", error && error.message ? error.message : error);
+  }
+  response.type("html").send(html);
+}
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -1431,6 +1784,125 @@ app.delete("/api/admin/categories/:id", checkSameOrigin, requireAdmin, async (re
   }
 });
 
+app.post("/api/contact", checkSameOrigin, contactLimiter, async (request, response) => {
+  const name = text(request.body && request.body.name, 120);
+  const email = text(request.body && request.body.email, 254).toLowerCase();
+  const subject = text(request.body && request.body.subject, 160) || "General Enquiry";
+  const message = text(request.body && request.body.message, 4000);
+
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+    response.status(400).json({ error: "Please provide your name, a valid email address, and a message." });
+    return;
+  }
+
+  let deliveredViaWebhook = false;
+  const webhookUrl = cleanUrl(process.env.CONTACT_WEBHOOK_URL || "");
+  if (webhookUrl) {
+    try {
+      const hookResponse = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          source: "codeloop-contact-form",
+          name,
+          email,
+          subject,
+          message,
+          submittedAt: new Date().toISOString()
+        })
+      });
+      deliveredViaWebhook = hookResponse.ok;
+    } catch (error) {
+      console.warn("Contact webhook delivery failed:", error && error.message ? error.message : error);
+    }
+  }
+
+  console.info("Contact submission received:", {
+    name,
+    email,
+    subject,
+    messageLength: message.length,
+    deliveredViaWebhook,
+    submittedAt: new Date().toISOString()
+  });
+
+  if (deliveredViaWebhook) {
+    response.status(200).json({
+      submitted: true,
+      deliveredViaWebhook: true,
+      message: "Thank you. Your message has been submitted to the CodeLoop team."
+    });
+    return;
+  }
+
+  response.status(200).json({
+    submitted: true,
+    deliveredViaWebhook: false,
+    message: "Your enquiry has been logged on our server. For a guaranteed direct reply within 24–48 hours, please also email codeloop9563@gmail.com."
+  });
+});
+
+app.get("/ads.txt", (request, response) => {
+  response.set({
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "public, max-age=3600"
+  });
+  response.send("google.com, pub-4688273676746522, DIRECT, f08c47fec0942fa0\n");
+});
+
+app.get("/robots.txt", (request, response) => {
+  response.set({
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "public, max-age=3600"
+  });
+  response.sendFile(path.join(ROOT, "robots.txt"));
+});
+
+app.get("/sitemap.xml", async (request, response) => {
+  const staticUrls = [
+    { loc: `${SITE_URL}/`, changefreq: "daily", priority: "1.0" },
+    { loc: `${SITE_URL}/blog`, changefreq: "weekly", priority: "0.9" },
+    ...BLOG_SLUGS.map(slug => ({ loc: `${SITE_URL}/blog/${slug}`, changefreq: "monthly", priority: "0.8" })),
+    { loc: `${SITE_URL}/about`, changefreq: "monthly", priority: "0.5" },
+    { loc: `${SITE_URL}/contact`, changefreq: "monthly", priority: "0.5" },
+    { loc: `${SITE_URL}/privacy`, changefreq: "monthly", priority: "0.3" },
+    { loc: `${SITE_URL}/terms`, changefreq: "monthly", priority: "0.3" },
+    { loc: `${SITE_URL}/disclaimer`, changefreq: "monthly", priority: "0.3" }
+  ];
+
+  let listingUrls = [];
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id, updated_at, interview_date FROM interviews WHERE interview_date >= CURDATE() ORDER BY updated_at DESC LIMIT 500"
+    );
+    listingUrls = rows
+      .filter(row => isListingId(row.id))
+      .map(row => ({
+        loc: `${SITE_URL}/detail?id=${encodeURIComponent(row.id)}`,
+        lastmod: row.updated_at ? new Date(row.updated_at).toISOString().slice(0, 10) : undefined,
+        changefreq: "weekly",
+        priority: "0.7"
+      }));
+  } catch (error) {
+    console.warn("Sitemap listings query failed:", error && error.message ? error.message : error);
+  }
+
+  const allUrls = [...staticUrls, ...listingUrls];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(entry => {
+    const lastmodTag = entry.lastmod ? `<lastmod>${escapeXml(entry.lastmod)}</lastmod>` : "";
+    return `  <url><loc>${escapeXml(entry.loc)}</loc>${lastmodTag}<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`;
+  }).join("\n")}\n</urlset>\n`;
+
+  response.set({
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600"
+  });
+  response.send(xml);
+});
+
+app.get("/", renderHomePage);
+app.get(["/index.html", "/index.php"], (request, response) => response.redirect(301, "/"));
+
 app.get(["/admin", "/admin.html", "/admin.php"], requireAdminPage, (request, response) => {
   response.set("Cache-Control", "no-store");
   response.sendFile(path.join(ROOT, "admin.html"));
@@ -1445,70 +1917,48 @@ app.get(["/admin/login.php", "/admin/login", "/admin-login", "/admin-login.html"
   response.sendFile(path.join(ROOT, "admin-login.html"));
 });
 
-app.get(["/user-login", "/user-login.html"], (request, response) => {
+app.get("/user-login", (request, response) => {
   response.sendFile(path.join(ROOT, "user-login.html"));
 });
+app.get("/user-login.html", (request, response) => response.redirect(301, "/user-login"));
 
-app.get(["/user-register", "/user-register.html"], (request, response) => {
+app.get("/user-register", (request, response) => {
   response.sendFile(path.join(ROOT, "user-register.html"));
 });
+app.get("/user-register.html", (request, response) => response.redirect(301, "/user-register"));
 
 app.get(["/dashboard", "/user-dashboard.html"], requireUserPage, (request, response) => {
   response.set("Cache-Control", "no-store");
   response.sendFile(path.join(ROOT, "user-dashboard.html"));
 });
 
-app.get(["/about", "/about.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "about.html"));
+const CANONICAL_PAGE_ROUTES = [
+  ["/about", "about.html"],
+  ["/privacy", "privacy.html"],
+  ["/terms", "terms.html"],
+  ["/disclaimer", "disclaimer.html"],
+  ["/blog", "blog.html"],
+  ["/contact", "contact.html"]
+];
+for (const [cleanRoute, fileName] of CANONICAL_PAGE_ROUTES) {
+  app.get(cleanRoute, (request, response) => {
+    response.sendFile(path.join(ROOT, fileName));
+  });
+  app.get(`/${fileName}`, (request, response) => response.redirect(301, cleanRoute));
+}
+
+app.get("/detail", renderDetailPage);
+app.get("/detail.html", (request, response) => {
+  const qs = request.originalUrl.includes("?") ? request.originalUrl.slice(request.originalUrl.indexOf("?")) : "";
+  response.redirect(301, `/detail${qs}`);
 });
 
-app.get(["/privacy", "/privacy.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "privacy.html"));
-});
-
-app.get(["/terms", "/terms.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "terms.html"));
-});
-
-app.get(["/disclaimer", "/disclaimer.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "disclaimer.html"));
-});
-
-app.get(["/blog", "/blog.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "blog.html"));
-});
-
-app.get(["/contact", "/contact.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "contact.html"));
-});
-
-app.get(["/detail", "/detail.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "detail.html"));
-});
-
-app.get(["/blog/hr-interview-questions", "/blog-hr-interview-questions.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "blog-hr-interview-questions.html"));
-});
-
-app.get(["/blog/crack-technical-interview", "/blog-crack-technical-interview.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "blog-crack-technical-interview.html"));
-});
-
-app.get(["/blog/fresher-resume-tips", "/blog-fresher-resume-tips.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "blog-fresher-resume-tips.html"));
-});
-
-app.get(["/blog/java-interview-questions", "/blog-java-interview-questions.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "blog-java-interview-questions.html"));
-});
-
-app.get(["/blog/walk-in-interview-tips", "/blog-walk-in-interview-tips.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "blog-walk-in-interview-tips.html"));
-});
-
-app.get(["/blog/aptitude-test-tips", "/blog-aptitude-test-tips.html"], (request, response) => {
-  response.sendFile(path.join(ROOT, "blog-aptitude-test-tips.html"));
-});
+for (const slug of BLOG_SLUGS) {
+  app.get(`/blog/${slug}`, (request, response) => {
+    response.sendFile(path.join(ROOT, `blog-${slug}.html`));
+  });
+  app.get(`/blog-${slug}.html`, (request, response) => response.redirect(301, `/blog/${slug}`));
+}
 
 
 app.use("/api", (request, response) => {
@@ -1524,10 +1974,12 @@ app.use((request, response, next) => {
     return;
   }
   const segments = pathname.split("/").filter(Boolean);
+  const baseName = path.basename(pathname);
+  const ext = path.extname(baseName).toLowerCase();
   if (
-    segments.some(segment => segment === ".git" || segment === "node_modules" || segment === "scripts" || segment === "sql" || segment === "test")
-    || BLOCKED_STATIC_PATHS.has(path.basename(pathname))
-    || segments.some(segment => segment.startsWith(".env")) || pathname.endsWith(".php")
+    segments.some(segment => BLOCKED_STATIC_DIRS.has(segment) || segment.startsWith(".env") || segment.startsWith("."))
+    || BLOCKED_STATIC_PATHS.has(baseName)
+    || BLOCKED_STATIC_EXTENSIONS.has(ext)
   ) {
     response.sendStatus(404);
     return;
@@ -1535,9 +1987,23 @@ app.use((request, response, next) => {
   next();
 });
 
-app.use("/blog", express.static(ROOT, { dotfiles: "deny" }));
-app.use("/admin", express.static(ROOT, { dotfiles: "deny" }));
-app.use(express.static(ROOT, { dotfiles: "deny", index: "index.html" }));
+app.use("/blog", (request, response, next) => {
+  if (!STATIC_ASSET_EXT_RE.test(request.path || "")) return next();
+  express.static(ROOT, { dotfiles: "deny", index: false })(request, response, next);
+});
+app.use("/admin", (request, response, next) => {
+  if (!STATIC_ASSET_EXT_RE.test(request.path || "")) return next();
+  express.static(ROOT, { dotfiles: "deny", index: false })(request, response, next);
+});
+app.use(express.static(ROOT, { dotfiles: "deny", index: false }));
+
+app.use((request, response) => {
+  if (request.accepts("html")) {
+    send404Page(response);
+    return;
+  }
+  response.status(404).json({ error: "Not found." });
+});
 
 app.use((error, request, response, next) => {
   console.error("Request failed:", error);

@@ -9,8 +9,9 @@ require_once __DIR__ . '/config/db.php';
 <head>
 <link rel="stylesheet" href="light-theme.css"/>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Interview Tips &amp; Career Guides – Codeloop Blog</title>
-<meta name="description" content="Expert interview tips, career guides, and job preparation advice for freshers and experienced professionals in India. Updated regularly."/>
+<title>Interview Tips &amp; Career Guides – CodeLoop Blog</title>
+<meta name="description" content="Practical interview tips, HR &amp; technical Q&amp;A guides, SQL/Java prep, resume checklists, and job-scam safety advice for Indian job seekers."/>
+<link rel="canonical" href="https://codeloopyt.site/blog"/>
 <meta name="keywords" content="interview tips India, how to crack interview, fresher interview guide, HR interview questions, technical interview preparation, career advice India"/>
 <meta name="author" content="Codeloop"/>
 <meta name="robots" content="index, follow"/>
@@ -36,12 +37,36 @@ require_once __DIR__ . '/config/db.php';
     <main class="articles">
       <a href="/blog/hr-interview-questions" class="featured-card">
         <div class="featured-label">⭐ Featured Guide</div>
-        <h2>Top 50 HR Interview Questions &amp; Best Answers (2026)</h2>
-        <p>A complete guide covering the most commonly asked HR interview questions with expert-crafted answers, tips on body language, and strategies to impress any recruiter — whether you are a fresher or experienced professional.</p>
+        <h2>Top 25 HR Interview Questions &amp; Best Answers (2026)</h2>
+        <p>A practical guide covering 25 commonly asked HR interview questions with clear answers, STAR method examples, salary negotiation tips, and a preparation checklist for Indian freshers and experienced candidates.</p>
         <div class="featured-meta">
           <span class="article-cat">HR Interview</span>
           <span class="article-date">📅 May 2026</span>
           <span class="article-read">⏱ 12 min read</span>
+        </div>
+      </a>
+      <a href="/blog/how-to-spot-fake-job-offers" class="article-card">
+        <div class="article-icon">🛡️</div>
+        <div class="article-body">
+          <div class="article-meta"><span class="article-cat">Job Safety</span><span class="article-date">📅 December 2026</span><span class="article-read">⏱ 8 min read</span></div>
+          <h2>How to Spot Fake Job Offers &amp; Recruitment Scams in India (2026)</h2>
+          <p>10 concrete red flags of fake offer letters, fee-charging recruiters, Telegram task scams, and spoofed HR emails — plus how to verify openings and report fraud.</p>
+          <div class="article-footer">
+            <div class="article-tags"><span class="tag">Safety</span><span class="tag">Scams</span><span class="tag">Verification</span></div>
+            <span class="read-more">Read Guide →</span>
+          </div>
+        </div>
+      </a>
+      <a href="/blog/sql-interview-questions" class="article-card">
+        <div class="article-icon">🗄️</div>
+        <div class="article-body">
+          <div class="article-meta"><span class="article-cat">Technical</span><span class="article-date">📅 December 2026</span><span class="article-read">⏱ 11 min read</span></div>
+          <h2>Top 25 SQL Interview Questions &amp; Answers for Freshers (2026)</h2>
+          <p>Master JOINs, GROUP BY vs HAVING, Nth highest salary, window functions, CTEs, indexing, normalization, and ACID properties with real SQL queries.</p>
+          <div class="article-footer">
+            <div class="article-tags"><span class="tag">SQL</span><span class="tag">DBMS</span><span class="tag">Queries</span></div>
+            <span class="read-more">Read Guide →</span>
+          </div>
         </div>
       </a>
       <a href="/blog/crack-technical-interview" class="article-card">
@@ -117,7 +142,7 @@ require_once __DIR__ . '/config/db.php';
       <div class="widget">
         <div class="widget-header">🔥 Popular Articles</div>
         <div class="widget-body">
-          <a href="/blog/hr-interview-questions" class="sidebar-article"><div class="sa-icon">🤝</div><div><div class="sa-title">Top 50 HR Interview Questions & Answers</div><div class="sa-meta">⏱ 12 min · HR Interview</div></div></a>
+          <a href="/blog/hr-interview-questions" class="sidebar-article"><div class="sa-icon">🤝</div><div><div class="sa-title">Top 25 HR Interview Questions &amp; Answers</div><div class="sa-meta">⏱ 12 min · HR Interview</div></div></a>
           <a href="/blog/java-interview-questions" class="sidebar-article"><div class="sa-icon">☕</div><div><div class="sa-title">Top 60 Java Interview Questions (2026)</div><div class="sa-meta">⏱ 14 min · Technical</div></div></a>
           <a href="/blog/crack-technical-interview" class="sidebar-article"><div class="sa-icon">💻</div><div><div class="sa-title">Crack Technical Interviews at TCS, Infosys</div><div class="sa-meta">⏱ 10 min · Technical</div></div></a>
           <a href="/blog/fresher-resume-tips" class="sidebar-article"><div class="sa-icon">📄</div><div><div class="sa-title">Fresher Resume Writing Guide 2026</div><div class="sa-meta">⏱ 8 min · Resume</div></div></a>

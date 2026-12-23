@@ -1,46 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="favicon.png"/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Contact Us – Codeloop</title>
-<link rel="stylesheet" href="contact.css"/>
-<link rel="stylesheet" href="light-theme.css"/>
-<link rel="stylesheet" href="user-header.css"/>
-<script src="user-header.js" defer></script>
+<title>Contact Us – CodeLoop</title>
+<meta name="description" content="Contact the CodeLoop team to report outdated job listings, flag recruitment scams, suggest interview guides, or discuss partnerships."/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="https://codeloopyt.site/contact"/>
+<meta property="og:title" content="Contact Us – CodeLoop"/>
+<meta property="og:description" content="Reach CodeLoop via email or our enquiry form for corrections, feedback, and job-safety reports."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://codeloopyt.site/contact"/>
+<link rel="stylesheet" href="/contact.css"/>
+<link rel="stylesheet" href="/light-theme.css"/>
+<link rel="stylesheet" href="/user-header.css"/>
+<script src="/user-header.js" defer></script>
 </head>
 <body>
 <header><div class="header-inner">
-  <a href="/" class="logo">Code<span style="color: #ff5e00;">Loop</span></a>
-  <a href="/" class="back-btn">← Back to Home</a>
+  <a href="/" class="logo">Code<span>Loop</span></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/">Home</a>
+    <a href="/blog">Career Guides</a>
+    <a href="/about">About</a>
+    <a href="/contact" class="active">Contact</a>
+  </nav>
 </div></header>
 <div class="page">
   <h1>Contact <span>Us</span></h1>
-  <p class="sub">Have questions, suggestions, or want to submit a job opening? We'd love to hear from you!</p>
+  <p class="sub">Have questions, corrections, suggestions, or want to report an inaccurate or suspicious job listing? Reach out to our team below.</p>
   <div class="contact-grid">
     <div class="contact-info">
+      <div class="contact-card">
+        <div class="contact-icon icon-email">📧</div>
+        <div>
+          <h3>Email (Fastest)</h3>
+          <a href="mailto:codeloop9563@gmail.com">codeloop9563@gmail.com</a>
+          <p>Best for corrections, takedown requests, partnerships, and privacy enquiries. We aim to reply within 24–48 business hours.</p>
+        </div>
+      </div>
       <div class="contact-card">
         <div class="contact-icon icon-social">IG</div>
         <div>
           <h3>Instagram</h3>
           <a href="https://www.instagram.com/codeloop_yt/" target="_blank" rel="noopener noreferrer">@codeloop_yt</a>
-          <p>Follow Codeloop for interview drives and updates.</p>
+          <p>Follow CodeLoop for daily interview tips and career updates.</p>
         </div>
       </div>
       <div class="contact-card">
         <div class="contact-icon icon-social">YT</div>
         <div>
           <h3>YouTube</h3>
-          <a href="https://www.youtube.com/@CodeLoop-SP" target="_blank" rel="noopener noreferrer">Codeloop</a>
-          <p>Watch our latest videos and updates.</p>
-        </div>
-      </div>
-      <div class="contact-card">
-        <div class="contact-icon icon-email">📧</div>
-        <div>
-          <h3>Email</h3>
-          <a href="mailto:codeloop9563@gmail.com">codeloop9563@gmail.com</a>
-          <p>We respond to all emails within 24 hours.</p>
+          <a href="https://www.youtube.com/@CodeLoop-SP" target="_blank" rel="noopener noreferrer">CodeLoop (@CodeLoop-SP)</a>
+          <p>Watch our video walkthroughs and placement prep guides.</p>
         </div>
       </div>
       <div class="contact-card">
@@ -48,41 +60,43 @@
         <div>
           <h3>Location</h3>
           <p>Chennai, Tamil Nadu, India – 600 001</p>
-          <p>Serving job seekers across all of India.</p>
+          <p>Serving job seekers across India.</p>
         </div>
       </div>
     </div>
     <div class="form-card">
       <h2>Send us a Message</h2>
-      <div class="form-group">
-        <label for="cName">Your Name</label>
-        <input type="text" id="cName" placeholder="e.g. Praveen Kumar"/>
-      </div>
-      <div class="form-group">
-        <label for="cEmail">Email Address</label>
-        <input type="email" id="cEmail" placeholder="you@email.com"/>
-      </div>
-      <div class="form-group">
-        <label for="cSubject">Subject</label>
-        <select id="cSubject">
-          <option value="">Select a subject…</option>
-          <option>Submit a Job Opening</option>
-          <option>Report Incorrect Information</option>
-          <option>Advertising / Partnerships</option>
-          <option>General Enquiry</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="cMsg">Message</label>
-        <textarea id="cMsg" placeholder="Write your message here…"></textarea>
-      </div>
-      <button class="btn-send" id="sendMessageButton" type="button">📨 Send Message</button>
-      <div class="success-msg" id="successMsg">✅ Thank you! Your message has been received. We'll get back to you soon.</div>
+      <form id="contactForm" novalidate>
+        <div class="form-group">
+          <label for="cName">Your Name *</label>
+          <input type="text" id="cName" name="name" required maxlength="120" placeholder="e.g. Praveen Kumar"/>
+        </div>
+        <div class="form-group">
+          <label for="cEmail">Email Address *</label>
+          <input type="email" id="cEmail" name="email" required maxlength="254" placeholder="you@email.com"/>
+        </div>
+        <div class="form-group">
+          <label for="cSubject">Subject</label>
+          <select id="cSubject" name="subject">
+            <option value="General Enquiry">General Enquiry</option>
+            <option value="Report Incorrect or Expired Listing">Report Incorrect or Expired Listing</option>
+            <option value="Report Suspicious / Fraudulent Job">Report Suspicious / Fraudulent Job</option>
+            <option value="Submit a Job Opening">Submit a Job Opening</option>
+            <option value="Privacy / Data Deletion Request">Privacy / Data Deletion Request</option>
+            <option value="Advertising / Partnerships">Advertising / Partnerships</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cMsg">Message *</label>
+          <textarea id="cMsg" name="message" required maxlength="4000" placeholder="Include the page URL or listing name if reporting an issue…"></textarea>
+        </div>
+        <button class="btn-send" id="sendMessageButton" type="submit">📨 Send Message</button>
+      </form>
+      <div class="success-msg" id="successMsg" role="status" aria-live="polite"></div>
+      <div class="error-msg" id="errorMsg" role="alert"></div>
     </div>
   </div>
 </div>
-<footer><div class="footer-copy">© 2026 Codeloop · <a href="/">Home</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></div></footer>
-
-<script src="contact.js" defer></script>
+<footer><div class="footer-copy">© 2026 CodeLoop · <a href="/">Home</a> · <a href="/blog">Career Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></div></footer>
+<script src="/contact.js" defer></script>
 </body></html>

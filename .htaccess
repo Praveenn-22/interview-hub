@@ -59,6 +59,8 @@ DirectoryIndex index.php index.html
     RewriteRule ^blog/java-interview-questions/?$ blog-java-interview-questions.html [L]
     RewriteRule ^blog/walk-in-interview-tips/?$ blog-walk-in-interview-tips.html [L]
     RewriteRule ^blog/aptitude-test-tips/?$ blog-aptitude-test-tips.html [L]
+    RewriteRule ^blog/how-to-spot-fake-job-offers/?$ blog-how-to-spot-fake-job-offers.html [L]
+    RewriteRule ^blog/sql-interview-questions/?$ blog-sql-interview-questions.html [L]
 
     # Nested path: /blog/slug -> blog-slug.html (if file exists)
     RewriteCond %{DOCUMENT_ROOT}/blog-$1.html -f
@@ -78,8 +80,8 @@ DirectoryIndex index.php index.html
 
 </IfModule>
 
-# Security: Block sensitive system files
-<FilesMatch "(^\.env|\.git|composer\.|package(-lock)?\.json|server\.js|database\.js)">
+# Security: Block sensitive system and internal project files
+<FilesMatch "(^\.env|\.git|composer\.|package(-lock)?\.json|server\.js|database\.js|generate-(admin-)?hash\.js|Dockerfile|docker-entrypoint\.sh|\.(sql|md|xlsx|xls|sh|log)$)">
     Order allow,deny
     Deny from all
 </FilesMatch>

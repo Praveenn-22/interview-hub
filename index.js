@@ -64,6 +64,16 @@ function getFiltered() {
   });
 }
 
+function normalizeDescription(description, applyLink) {
+  const raw = String(description || '').trim();
+  if (!raw) return "Detailed interview information was not provided. Verify the opening on the employer's official careers website before applying.";
+  if (applyLink) return raw;
+  return raw.replace(
+    /How to apply:\s*the apply link opens a listing page that explains the drive and points to the official application form\./i,
+    "How to apply: No direct external application link is currently attached to this listing. Search for this role title on the company's official careers portal or LinkedIn page, and never pay any fee to apply."
+  );
+}
+
 function renderCards() {
   const filtered = getFiltered();
   const grid = document.getElementById('cardsGrid');
@@ -79,20 +89,21 @@ function renderCards() {
 
   grid.innerHTML = items.map((d, i) => {
     const type = ['online', 'offline', 'walkin'].includes(d.type) ? d.type : 'other';
+    const desc = normalizeDescription(d.description, d.applyLink);
     return `
-    <div class="card card-delay-${i}" data-detail-id="${encodeURIComponent(d.id)}" tabindex="0">
+    <article class="card card-delay-${i}" data-detail-id="${encodeURIComponent(d.id)}" tabindex="0">
       <div class="card-meta">
         <span class="badge badge-co">${esc(d.company)}</span>
         <span class="badge badge-${type}">${tl(type)}</span>
         <span class="card-date">${fd(d.date)}</span>
       </div>
-      <div class="card-title">${esc(d.role)}</div>
-      <div class="card-desc">${esc(d.description || 'No description available.')}</div>
+      <h3 class="card-title">${esc(d.role)}</h3>
+      <p class="card-desc">${esc(desc)}</p>
       <div class="card-footer">
         <div class="card-tags">${(d.skills || []).slice(0, 3).map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
-        <a class="card-link" href="/detail?id=${encodeURIComponent(d.id)}">View &amp; Apply →</a>
+        <a class="card-link" href="/detail?id=${encodeURIComponent(d.id)}">View &amp; Prepare →</a>
       </div>
-    </div>`;
+    </article>`;
   }).join('');
   renderPg(total, filtered.length);
 }

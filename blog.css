@@ -23,12 +23,14 @@ header {
 
 .header-inner {
   max-width: 1100px;
-  height: 62px;
+  min-height: 62px;
+  padding: 0.5rem 0;
   margin: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .logo {
@@ -439,7 +441,14 @@ footer {
 
 @media (max-width: 700px) {
   .nav-menu {
-    display: none;
+    display: flex;
+    order: 3;
+    width: 100%;
+    gap: 0.85rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
   }
 
   .article-card {

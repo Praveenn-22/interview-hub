@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /dashboard
+Disallow: /user-login
+Disallow: /user-register
+Disallow: /api/
+
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Google-adstxt
+Allow: /
+
+Sitemap: https://codeloopyt.site/sitemap.xml

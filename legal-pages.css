@@ -22,20 +22,45 @@ header {
 
 .hi {
   max-width: 860px;
-  height: 58px;
+  min-height: 58px;
+  padding: 0.5rem 0;
   margin: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .header-inner {
   max-width: 900px;
-  height: 60px;
+  min-height: 60px;
+  padding: 0.5rem 0;
   margin: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.site-nav a {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.site-nav a:hover,
+.site-nav a.active {
+  color: var(--accent);
 }
 
 .logo {
@@ -164,7 +189,7 @@ h1 {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   margin-bottom: 3rem;
 }
@@ -264,6 +289,19 @@ footer {
 }
 
 @media (max-width: 600px) {
+  .site-nav {
+    order: 3;
+    width: 100%;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
   .page {
     padding: 2rem 1rem;
   }

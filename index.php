@@ -104,9 +104,9 @@ try {
 <!-- ── HERO ───────────────────────────────────────────── -->
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-badge">Updated Daily from MySQL DB</div>
-    <h1>India's #1 Source for<br/><em>Interview Drives</em></h1>
-    <p class="hero-desc">Verified walk-in drives, online tests, and fresher hiring from TCS, Infosys, Wipro, HCL, Accenture and hundreds more — curated and connected directly via PHP &amp; MySQL.</p>
+    <div class="hero-badge">Free Career Resource</div>
+    <h1>Interview Drives &amp;<br/><em>Career Prep Guides</em></h1>
+    <p class="hero-desc">Track active hiring drives across India and prepare with practical guides on HR interviews, technical rounds, resumes, SQL, Java, and avoiding job scams. Always confirm dates on official company portals.</p>
     <div class="hero-ctas">
       <a href="#listings" class="btn-primary">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -178,8 +178,20 @@ try {
       <div class="blog-cards">
         <a href="/blog/hr-interview-questions" class="blog-card">
           <span class="blog-tag">HR Interview</span>
-          <div class="blog-title">Top 50 HR Interview Questions &amp; Best Answers (2026)</div>
+          <div class="blog-title">Top 25 HR Interview Questions &amp; Best Answers (2026)</div>
           <div class="blog-meta">📅 May 2026 · ⏱ 12 min read</div>
+          <div class="blog-arrow">Read Guide →</div>
+        </a>
+        <a href="/blog/how-to-spot-fake-job-offers" class="blog-card">
+          <span class="blog-tag">Job Safety</span>
+          <div class="blog-title">How to Spot Fake Job Offers &amp; Recruitment Scams in India</div>
+          <div class="blog-meta">📅 Dec 2026 · ⏱ 8 min read</div>
+          <div class="blog-arrow">Read Guide →</div>
+        </a>
+        <a href="/blog/sql-interview-questions" class="blog-card">
+          <span class="blog-tag">SQL</span>
+          <div class="blog-title">Top 25 SQL Interview Questions &amp; Answers for Freshers (2026)</div>
+          <div class="blog-meta">📅 Dec 2026 · ⏱ 11 min read</div>
           <div class="blog-arrow">Read Guide →</div>
         </a>
         <a href="/blog/crack-technical-interview" class="blog-card">

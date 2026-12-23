@@ -1,94 +1,97 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="favicon.png"/>
-<link rel="stylesheet" href="light-theme.css"/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+<link rel="stylesheet" href="/light-theme.css"/>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Privacy Policy – Codeloop</title>
-<link rel="stylesheet" href="legal-pages.css"/>
-<link rel="stylesheet" href="user-header.css"/>
-<script src="user-header.js" defer></script>
+<title>Privacy Policy – CodeLoop</title>
+<meta name="description" content="Read CodeLoop's Privacy Policy detailing account data storage, authentication cookies, Google AdSense advertising cookies, and your privacy rights."/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="https://codeloopyt.site/privacy"/>
+<meta property="og:title" content="Privacy Policy – CodeLoop"/>
+<meta property="og:description" content="How CodeLoop handles personal information, cookies, server-side accounts, and Google AdSense advertising."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://codeloopyt.site/privacy"/>
+<link rel="stylesheet" href="/legal-pages.css"/>
+<link rel="stylesheet" href="/user-header.css"/>
+<script src="/user-header.js" defer></script>
 </head>
 <body>
 <header><div class="hi">
-  <a href="/" class="logo">Code<span style="color: #ff5e00;">Loop</span></a>
-  <a href="/" class="back">← Back to Home</a>
+  <a href="/" class="logo">Code<span>Loop</span></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/">Home</a>
+    <a href="/blog">Career Guides</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+  </nav>
 </div></header>
 <div class="page">
   <h1>Privacy <span>Policy</span></h1>
-  <div class="date">Last updated: June 2025</div>
+  <div class="date">Last updated: December 23, 2026</div>
 
   <div class="section">
     <h2>1. Introduction</h2>
-    <p>Welcome to Codeloop ("we", "our", "us"). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, and share information when you visit our website.</p>
-    <p>By using Codeloop, you agree to the collection and use of information as described in this policy.</p>
+    <p>Welcome to CodeLoop ("we", "our", "us"), accessible at <a class="text-link" href="https://codeloopyt.site/">https://codeloopyt.site/</a>. We respect your privacy and explain clearly below what information we collect, why we collect it, how it is stored, and what choices you have.</p>
   </div>
 
   <div class="section">
     <h2>2. Information We Collect</h2>
-    <p>We collect minimal information. When you visit our website, we may automatically collect:</p>
+    <p><strong>Automatically collected technical data:</strong> When you browse our site, our hosting provider and CDN (Render and Cloudflare) may process standard web server logs such as IP address, browser type, operating system, referring URL, requested page, and timestamp to deliver pages reliably and protect against abuse.</p>
+    <p><strong>Job seeker accounts (optional):</strong> Creating an account is optional and not required to read job listings or career guides. If you choose to register, we store your name, email address, hashed password (using bcrypt), and any optional profile fields you provide (phone number, education, graduation year, skills, experience, preferred location, and saved job listings).</p>
+    <p><strong>Contact form enquiries:</strong> If you submit our Contact form, we collect your name, email address, subject, and message solely to review and respond to your enquiry.</p>
+  </div>
+
+  <div class="section">
+    <h2>3. Cookies &amp; Authentication</h2>
+    <p>We use strictly necessary, HTTP-only, SameSite cookies (such as session tokens) to keep registered job seekers and administrators signed in securely. These cookies are not accessible to client-side JavaScript and are cleared when you log out or when the session expires.</p>
+  </div>
+
+  <div class="section">
+    <h2>4. Google AdSense &amp; Third-Party Advertising Cookies</h2>
+    <p>CodeLoop uses Google AdSense to display advertisements that help keep our content free. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites on the internet.</p>
     <ul>
-      <li>Browser type and version</li>
-      <li>Pages you visit and time spent</li>
-      <li>Referring website address</li>
-      <li>Device type and operating system</li>
-      <li>IP address (anonymised where possible)</li>
+      <li>Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to CodeLoop and/or other sites on the internet.</li>
+      <li>You may opt out of personalized advertising by visiting <a class="text-link" href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google Ad Center / Ads Settings</a>.</li>
+      <li>You can learn more about how Google uses data from partner sites at <a class="text-link" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</li>
+      <li>You may also opt out of some third-party vendors' uses of cookies for personalized advertising at <a class="text-link" href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">www.aboutads.info/choices</a>.</li>
     </ul>
-    <p>If you use our Contact form, we collect your name, email address, and message content.</p>
+    <p>Where required by applicable law (including in the EEA, UK, or Switzerland), personalized advertising cookies are only used in accordance with user consent choices and browser controls. You can also manage or block cookies in your browser settings at any time.</p>
   </div>
 
   <div class="section">
-    <h2>3. Google AdSense & Cookies</h2>
-    <p>We use Google AdSense to display advertisements on our website. Google AdSense uses cookies to serve ads based on your prior visits to our website and other sites on the internet.</p>
-    <p>Google's use of advertising cookies enables it and its partners to serve ads based on your visits to our and other websites. You may opt out of personalised advertising by visiting <a class="text-link" href="https://www.google.com/settings/ads" target="_blank">Google Ads Settings</a>.</p>
-    <p>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to our website. Users may opt out of the use of the DART cookie by visiting the Google Ad and Content Network privacy policy.</p>
+    <h2>5. How We Store &amp; Protect Data</h2>
+    <p>Public job listings, optional job seeker profiles, and saved jobs are stored in a secure, server-side MySQL database — <strong>not</strong> in browser <code>localStorage</code>. Passwords are stored exclusively as salted bcrypt hashes and are never readable in plain text. Communication with CodeLoop is encrypted over HTTPS.</p>
+    <p>We do not sell, rent, or trade your personal information to third parties.</p>
   </div>
 
   <div class="section">
-    <h2>4. How We Use Your Information</h2>
-    <ul>
-      <li>To display relevant job openings and content</li>
-      <li>To respond to your enquiries and contact form messages</li>
-      <li>To analyse and improve website performance</li>
-      <li>To comply with legal obligations</li>
-    </ul>
-    <p>We do not sell, trade, or rent your personal information to third parties.</p>
-  </div>
-
-  <div class="section">
-    <h2>5. Data Storage</h2>
-    <p>Job openings are stored locally in your browser using localStorage. This data remains on your device and is not transmitted to our servers. Clearing your browser data will remove locally stored jobs.</p>
-  </div>
-
-  <div class="section">
-    <h2>6. Third-Party Links</h2>
-    <p>Our website contains links to company career portals and external job application pages. We are not responsible for the privacy practices of those external websites. We encourage you to read their privacy policies before submitting any personal information.</p>
+    <h2>6. External Links</h2>
+    <p>Our listings and guides link to official employer career portals and external educational resources. We do not control the content or privacy practices of external sites. Review their privacy policies before submitting your resume or personal documents.</p>
   </div>
 
   <div class="section">
     <h2>7. Children's Privacy</h2>
-    <p>Our services are not directed to individuals under the age of 13. We do not knowingly collect personal information from children. If you believe we have inadvertently collected information from a minor, please contact us immediately.</p>
+    <p>CodeLoop is intended for students, graduates, and job-seeking adults and is not directed at children under 13. If you believe a child has submitted personal data to us, email us and we will remove it promptly.</p>
   </div>
 
   <div class="section">
-    <h2>8. Your Rights</h2>
-    <p>You have the right to request access to the personal data we hold about you, request correction or deletion of your data, and opt out of marketing communications at any time. To exercise these rights, contact us at <a class="text-link" href="mailto:codeloop9563@gmail.com">codeloop9563@gmail.com</a>.</p>
+    <h2>8. Your Privacy Rights &amp; Data Deletion</h2>
+    <p>Depending on your location (including under India's Digital Personal Data Protection Act and applicable international frameworks), you may request access to, correction of, or permanent deletion of your account and personal information. Email <a class="text-link" href="mailto:codeloop9563@gmail.com">codeloop9563@gmail.com</a> from your registered email address with the subject <em>"Privacy / Data Deletion Request"</em>.</p>
   </div>
 
   <div class="section">
     <h2>9. Changes to This Policy</h2>
-    <p>We may update this Privacy Policy from time to time. The updated version will be indicated by an updated date at the top. We encourage you to review this policy periodically.</p>
+    <p>We may update this Privacy Policy as our platform features or legal requirements evolve. Revisions will be posted here with an updated "Last updated" date.</p>
   </div>
 
   <div class="section">
     <h2>10. Contact Us</h2>
-    <p>If you have any questions about this Privacy Policy, please contact us:</p>
-    <p>📧 Email: <a class="text-link" href="mailto:codeloop9563@gmail.com">codeloop9563@gmail.com</a></p>
+    <p>Email: <a class="text-link" href="mailto:codeloop9563@gmail.com">codeloop9563@gmail.com</a></p>
     <p>Instagram: <a class="text-link" href="https://www.instagram.com/codeloop_yt/" target="_blank" rel="noopener noreferrer">@codeloop_yt</a></p>
-    <p>YouTube: <a class="text-link" href="https://www.youtube.com/@CodeLoop-SP" target="_blank" rel="noopener noreferrer">Codeloop</a></p>
-    <p>📍 Chennai, Tamil Nadu, India</p>
+    <p>YouTube: <a class="text-link" href="https://www.youtube.com/@CodeLoop-SP" target="_blank" rel="noopener noreferrer">CodeLoop (@CodeLoop-SP)</a></p>
+    <p>Location: Chennai, Tamil Nadu, India</p>
   </div>
 </div>
-<footer><div class="fc">© 2026 Codeloop · <a href="/">Home</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></div></footer>
-
+<footer><div class="fc">© 2026 CodeLoop · <a href="/">Home</a> · <a href="/blog">Career Guides</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></div></footer>
 </body></html>
