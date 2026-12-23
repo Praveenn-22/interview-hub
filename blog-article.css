@@ -394,8 +394,20 @@ pre code {
   text-transform: uppercase;
 }
 
+.ad-banner[hidden] {
+  display: none !important;
+}
+
+.ad-banner iframe,
+.adsbygoogle iframe {
+  max-width: 100% !important;
+}
+
 .ad-slot {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .sidebar {

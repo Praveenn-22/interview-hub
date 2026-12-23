@@ -1,4 +1,4 @@
-FROM php:8.2-apache
+FROM node:20-slim
 
 # Install trusted CA certificates for verified TLS connections (e.g., TiDB Cloud)
 RUN apt-get update \
@@ -6,27 +6,22 @@ RUN apt-get update \
     && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Enable Apache modules
-RUN a2enmod rewrite headers
+ENV NODE_ENV=production
 
-# Allow .htaccess overrides in document root
-RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+WORKDIR /app
 
-# Install PDO MySQL extension for database connectivity
-RUN docker-php-ext-install pdo pdo_mysql
+# Install production dependencies first for better layer caching
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Copy all project files to Apache's document root
-COPY . /var/www/html/
+# Copy application source (sensitive/legacy files excluded via .dockerignore)
+COPY . .
 
-# Set ownership and permissions
-RUN chown -R www-data:www-data /var/www/html \
-    && find /var/www/html -type f -exec chmod 644 {} \; \
-    && find /var/www/html -type d -exec chmod 755 {} \;
+# Run as non-root user
+RUN chown -R node:node /app
+USER node
 
-# Render provides PORT env var; configure Apache to use it
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod +x /usr/local/bin/docker-entrypoint.sh
+# Render injects PORT at runtime; server.js reads process.env.PORT (default 3000)
+EXPOSE 3000
 
-EXPOSE 80
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["apache2-foreground"]
+CMD ["npm", "start"]

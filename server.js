@@ -189,6 +189,7 @@ function escapeXml(value) {
 
 function formatReadableDate(dateStr) {
   if (!dateStr) return "N/A";
+  if (String(dateStr).slice(0, 10) === "2026-12-31") return "Check official portal";
   const parsed = new Date(`${String(dateStr).slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return String(dateStr);
   return parsed.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -347,7 +348,12 @@ async function renderDetailPage(request, response) {
     const metaDesc = truncateText(`${listing.company} is hiring for ${listing.role}${listing.location ? ` in ${listing.location}` : ""}. ${listing.experience ? `Experience: ${listing.experience}. ` : ""}${normalizedDesc}`, 158);
     const canonicalUrl = `${SITE_URL}/detail?id=${encodeURIComponent(listing.id)}`;
     const datePosted = listing.createdAt ? new Date(listing.createdAt).toISOString().slice(0, 10) : String(listing.date || "").slice(0, 10);
-    const validThrough = String(listing.date || "").slice(0, 10);
+    const rawValidThrough = String(listing.date || "").slice(0, 10);
+    const isPlaceholderDate = rawValidThrough === "2026-12-31";
+    const validThrough = isPlaceholderDate ? "" : rawValidThrough;
+    const displayDate = isPlaceholderDate
+      ? "Not published — check official portal"
+      : formatReadableDate(listing.date);
     const jobSchema = {
       "@context": "https://schema.org",
       "@type": "JobPosting",
@@ -408,7 +414,7 @@ async function renderDetailPage(request, response) {
           <div class="detail-company">${escapeHtml(listing.company)}</div>
         </div>
         <div class="detail-meta-grid">
-          <div class="meta-item"><div class="meta-label">📅 Reference / Last Date</div><div class="meta-value accent">${escapeHtml(formatReadableDate(listing.date))}</div></div>
+          <div class="meta-item"><div class="meta-label">📅 Reference / Last Date</div><div class="meta-value accent">${escapeHtml(displayDate)}</div></div>
           <div class="meta-item"><div class="meta-label">📍 Location</div><div class="meta-value">${escapeHtml(listing.location || "N/A")}</div></div>
           <div class="meta-item"><div class="meta-label">💼 Experience</div><div class="meta-value">${escapeHtml(listing.experience || "N/A")}</div></div>
           <div class="meta-item"><div class="meta-label">💰 Salary / Package</div><div class="meta-value accent">${escapeHtml(listing.salary || "Not disclosed")}</div></div>
@@ -452,7 +458,9 @@ async function renderDetailPage(request, response) {
       : '<p class="empty-related">No related jobs available.</p>';
 
     if (!isCompleteListing) {
-      html = html.replace("<body>", '<body data-ads-suppressed="true">');
+      html = html
+        .replace("<body>", '<body data-ads-suppressed="true">')
+        .replace(/<div class="ad-banner">[\s\S]*?<ins class="adsbygoogle"[\s\S]*?<\/ins>\s*<\/div>/gi, "");
     }
     html = html
       .replace(/<title>[\s\S]*?<\/title>/i, seoTags)
@@ -938,6 +946,34 @@ app.post("/api/user/login", checkSameOrigin, userAuthLimiter, async (request, re
 app.post("/api/user/logout", checkSameOrigin, (request, response) => {
   response.clearCookie(USER_COOKIE_NAME, cookieOptions());
   response.status(204).end();
+});
+
+app.get("/api/user/status", async (request, response) => {
+  const token = request.cookies && request.cookies[USER_COOKIE_NAME];
+  if (!token) {
+    response.json({ authenticated: false });
+    return;
+  }
+  try {
+    const payload = jwt.verify(token, JWT_SECRET, {
+      algorithms: ["HS256"],
+      issuer: JWT_ISSUER,
+      audience: USER_JWT_AUDIENCE
+    });
+    const [rows] = await pool.execute(
+      `SELECT id, full_name, email, phone, education, graduation_year, skills, experience, preferred_location, created_at
+       FROM users WHERE id = ? LIMIT 1`,
+      [payload.sub]
+    );
+    if (!rows.length) {
+      response.clearCookie(USER_COOKIE_NAME, cookieOptions());
+      response.json({ authenticated: false });
+      return;
+    }
+    response.json({ authenticated: true, user: mapUser(rows[0]) });
+  } catch {
+    response.json({ authenticated: false });
+  }
 });
 
 app.get("/api/user/session", requireUser, async (request, response, next) => {
@@ -1867,6 +1903,17 @@ app.delete("/api/admin/categories/:id", checkSameOrigin, requireAdmin, async (re
 });
 
 app.post("/api/contact", checkSameOrigin, contactLimiter, async (request, response, next) => {
+  const honeypot = text(request.body && request.body.website, 200);
+  if (honeypot) {
+    response.status(201).json({
+      received: true,
+      submitted: true,
+      savedToDatabase: false,
+      deliveredViaWebhook: false,
+      message: "Thank you. Your message has been received."
+    });
+    return;
+  }
   const name = text(request.body && request.body.name, 160);
   const email = text(request.body && request.body.email, 254).toLowerCase();
   const subject = text(request.body && request.body.subject, 160) || "General Enquiry";

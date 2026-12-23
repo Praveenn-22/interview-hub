@@ -6,13 +6,15 @@ const toast = document.getElementById("toast");
 const passwordInput = document.getElementById("password");
 const passwordToggle = document.getElementById("passwordToggle");
 
-passwordToggle.addEventListener("click", () => {
-  const showPassword = passwordInput.type === "password";
-  passwordInput.type = showPassword ? "text" : "password";
-  passwordToggle.textContent = showPassword ? "Hide" : "Show";
-  passwordToggle.setAttribute("aria-label", `${showPassword ? "Hide" : "Show"} password`);
-  passwordToggle.setAttribute("aria-pressed", String(showPassword));
-});
+if (passwordToggle && passwordInput) {
+  passwordToggle.addEventListener("click", () => {
+    const showPassword = passwordInput.type === "password";
+    passwordInput.type = showPassword ? "text" : "password";
+    passwordToggle.textContent = showPassword ? "Hide" : "Show";
+    passwordToggle.setAttribute("aria-label", `${showPassword ? "Hide" : "Show"} password`);
+    passwordToggle.setAttribute("aria-pressed", String(showPassword));
+  });
+}
 
 function showMessage(message, success = false) {
   toast.textContent = message;
@@ -34,7 +36,8 @@ async function checkExistingSession() {
   }
 }
 
-form.addEventListener("submit", async (event) => {
+if (form && loginButton) {
+  form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (loginButton.disabled) return;
@@ -73,6 +76,7 @@ form.addEventListener("submit", async (event) => {
     loginButton.disabled = false;
     loginButton.textContent = "🔓 Sign in";
   }
-});
+  });
+}
 
 checkExistingSession();

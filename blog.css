@@ -402,8 +402,20 @@ header {
   margin-top: 0.5rem;
 }
 
+.ad-banner[hidden] {
+  display: none !important;
+}
+
+.ad-banner iframe,
+.adsbygoogle iframe {
+  max-width: 100% !important;
+}
+
 .adsbygoogle {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .ad-label {

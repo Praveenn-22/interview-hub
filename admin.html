@@ -1,24 +1,13 @@
-<?php
-/**
- * Codeloop - Admin Dashboard (PHP + MySQL + Apache)
- */
-require_once __DIR__ . '/config/auth.php';
-require_once __DIR__ . '/config/helpers.php';
-
-// Enforce admin login
-requireAdminPage();
-
-$currentAdmin = getCurrentAdminUsername();
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Admin Panel - Codeloop</title>
-<link rel="icon" type="image/png" href="11zon_cropped.png"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Admin Panel - CodeLoop</title>
+<link rel="icon" type="image/png" href="/favicon.png"/>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="admin.css"/>
-<script src="admin.js" defer></script>
+<link rel="stylesheet" href="/admin.css"/>
+<script src="/admin.js" defer></script>
 </head>
 <body>
 
@@ -27,12 +16,12 @@ $currentAdmin = getCurrentAdminUsername();
     <div style="display:flex;align-items:center;gap:.65rem;">
       <div class="logo">Code<span style="color: #ff5e00;">Loop</span></div>
       <span class="badge-admin">Admin</span>
-      <span class="fb-badge">⚡ PHP &amp; MySQL Connected</span>
+      <span class="fb-badge">⚡ Node.js &amp; MySQL Connected</span>
     </div>
     <div class="header-actions">
       <div class="admin-user-pill">
         <span class="pill-dot"></span>
-        <span>Logged in as: <strong id="headerAdminName"><?= htmlspecialchars($currentAdmin) ?></strong></span>
+        <span>Logged in as: <strong id="headerAdminName">admin</strong></span>
       </div>
       <button class="btn-secondary" id="logoutBtn" type="button">Log out</button>
       <a href="/" class="back-link">View Public Site</a>
@@ -97,7 +86,7 @@ $currentAdmin = getCurrentAdminUsername();
           <div class="form-row">
             <div class="form-group">
               <label>Interview Date *</label>
-              <input class="form-control" type="date" id="fDate" value="<?= date('Y-m-d') ?>"/>
+              <input class="form-control" type="date" id="fDate"/>
             </div>
             <div class="form-group">
               <label>Location</label>

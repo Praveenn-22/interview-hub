@@ -26,6 +26,7 @@ if (sendMessageButton) {
     const email = (document.getElementById("cEmail")?.value || "").trim();
     const subject = (document.getElementById("cSubject")?.value || "").trim();
     const message = (document.getElementById("cMsg")?.value || "").trim();
+    const website = (document.getElementById("cWebsite")?.value || "").trim();
 
     if (!name || !email || !message) {
       showStatus(errorMessage, "Please fill in your name, email address, and message.");
@@ -38,7 +39,7 @@ if (sendMessageButton) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message })
+        body: JSON.stringify({ name, email, subject, message, website })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {

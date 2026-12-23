@@ -26,6 +26,9 @@ function normalizedType(type) {
 
 function formatDate(value) {
   if (!value) return "N/A";
+  if (typeof value === "string" && value.slice(0, 10) === "2026-12-31") {
+    return "Not published — check official portal";
+  }
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "N/A"
@@ -73,9 +76,18 @@ function renderSaveAction(isSaved) {
 }
 
 async function loadSaveAction() {
+  const saveAction = document.getElementById("detailSaveAction");
+  if (!saveAction) return;
   try {
-    const response = await fetch("/api/user/saved-listings");
-    const saveAction = document.getElementById("detailSaveAction");
+    const statusRes = await fetch("/api/user/status", { credentials: "same-origin" });
+    if (statusRes.ok) {
+      const status = await statusRes.json();
+      if (!status.authenticated) {
+        saveAction.innerHTML = '<a class="save-sign-in" href="/user-login">Sign in to save this job</a>';
+        return;
+      }
+    }
+    const response = await fetch("/api/user/saved-listings", { credentials: "same-origin" });
     if (response.status === 401) {
       saveAction.innerHTML = '<a class="save-sign-in" href="/user-login">Sign in to save this job</a>';
       return;

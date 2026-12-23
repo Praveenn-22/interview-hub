@@ -274,7 +274,9 @@ header {
   gap: .3rem;
 }
 .ad-banner-spaced { margin-top: 2rem; }
-.adsbygoogle { display: block; }
+.ad-banner[hidden] { display: none !important; }
+.ad-banner iframe, .adsbygoogle iframe { max-width: 100% !important; }
+.adsbygoogle { display: block; width: 100%; max-width: 100%; overflow: hidden; }
 .ad-label { letter-spacing: .1em; text-transform: uppercase; font-size: .58rem; }
 .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: .75rem; }
 .section-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }

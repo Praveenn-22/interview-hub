@@ -12,6 +12,8 @@ function esc(s) {
 
 function fd(s) {
   if (!s) return '';
+  const iso = typeof s === 'string' ? s.slice(0, 10) : '';
+  if (iso === '2026-12-31') return 'Check official portal';
   if (typeof s === 'object' && s.seconds) {
     return new Date(s.seconds * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   }

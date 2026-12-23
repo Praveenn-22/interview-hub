@@ -22,11 +22,11 @@ if (header) {
 
   async function loadAccount() {
     try {
-      const response = await fetch("/api/user/session", { credentials: "same-origin" });
+      const response = await fetch("/api/user/status", { credentials: "same-origin" });
       if (!response.ok) return;
       const result = await response.json();
-      if (!result.user || typeof result.user.fullName !== "string") {
-        throw new Error("The account profile could not be loaded.");
+      if (!result.authenticated || !result.user || typeof result.user.fullName !== "string") {
+        return;
       }
       accountControls.querySelector(".user-header-name").textContent = result.user.fullName;
       accountControls.classList.add("is-signed-in");

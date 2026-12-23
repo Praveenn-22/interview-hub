@@ -14,7 +14,7 @@
 <body>
   <main class="auth-overlay">
     <form class="auth-box" id="loginForm">
-      <div class="auth-logo">Code<span style="color: #ff5e00;">Loop</span></div>
+      <h1 class="auth-logo">Code<span style="color: #ff5e00;">Loop</span></h1>
       <div class="auth-sub">Sign in to the authorized admin account</div>
       <label class="auth-hint" for="username">Admin ID</label>
       <input id="username" name="username" type="text" autocomplete="username" required maxlength="128"/>
@@ -24,7 +24,7 @@
         <button class="password-toggle" id="passwordToggle" type="button" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
       </div>
       <button class="btn-primary" id="loginButton" type="submit">🔓 Sign in</button>
-      <div class="auth-hint">Secure server-side sign-in. Website data is stored in Cloud SQL.</div>
+      <div class="auth-hint">Secure server-side sign-in. Website data is stored in MySQL.</div>
     </form>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

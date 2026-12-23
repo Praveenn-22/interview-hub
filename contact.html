@@ -90,6 +90,10 @@
           <label for="cMsg">Message *</label>
           <textarea id="cMsg" name="message" required maxlength="4000" placeholder="Include the page URL or listing name if reporting an issue…"></textarea>
         </div>
+        <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+          <label for="cWebsite">Website</label>
+          <input type="text" id="cWebsite" name="website" tabindex="-1" autocomplete="off"/>
+        </div>
         <button class="btn-send" id="sendMessageButton" type="submit">📨 Send Message</button>
       </form>
       <div class="success-msg" id="successMsg" role="status" aria-live="polite"></div>
