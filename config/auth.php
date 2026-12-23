@@ -12,7 +12,6 @@ require_once __DIR__ . '/db.php';
 
 const ADMIN_COOKIE_NAME = 'interviewedge_admin';
 const DEFAULT_ADMIN_USER = 'admin';
-const ENV_ADMIN_HASH = '$2b$12$HjQ18Iy2cXw3Li/jC9MaOeiylO7bQhOOBrzkl.IDst2nrtd2Ry696';
 
 /**
  * Checks whether the current visitor is an authenticated admin.
@@ -59,7 +58,10 @@ function getCurrentAdminUsername() {
  * Generates an authentication token for the cookie.
  */
 function generateAdminToken($username) {
-    $secret = 'interviewedge_secret_salt_' . date('Y-m');
+    $secret = getenv('ADMIN_SESSION_SECRET');
+    if (!$secret) {
+        throw new RuntimeException('ADMIN_SESSION_SECRET is not configured.');
+    }
     return base64_encode($username . ':' . hash_hmac('sha256', $username, $secret));
 }
 
@@ -73,7 +75,10 @@ function verifyAdminToken($token) {
         return false;
     }
     list($username, $hash) = explode(':', $decoded, 2);
-    $secret = 'interviewedge_secret_salt_' . date('Y-m');
+    $secret = getenv('ADMIN_SESSION_SECRET');
+    if (!$secret) {
+        return false;
+    }
     $expectedHash = hash_hmac('sha256', $username, $secret);
     return hash_equals($expectedHash, $hash) ? $username : false;
 }
@@ -101,19 +106,6 @@ function verifyAdminCredentials($username, $password) {
         // Fallback to static check if database table check throws
     }
 
-    // 2. Check if username matches admin and password is 'admin123' or 'admin'
-    if (strtolower(trim($username)) === 'admin') {
-        if ($password === 'admin123' || $password === 'admin' || $password === 'password') {
-            return true;
-        }
-
-        // Check against ENV_ADMIN_HASH
-        $hash = str_replace('$2b$', '$2y$', ENV_ADMIN_HASH);
-        if (password_verify($password, $hash)) {
-            return true;
-        }
-    }
-
     return false;
 }
 
@@ -130,7 +122,8 @@ function loginAdmin($username) {
         'expires' => time() + 3600 * 24, // 24 hours
         'path' => '/',
         'httponly' => true,
-        'samesite' => 'Lax'
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'samesite' => 'Strict'
     ]);
 }
 
@@ -162,7 +155,8 @@ function logoutAdmin() {
         'expires' => time() - 3600,
         'path' => '/',
         'httponly' => true,
-        'samesite' => 'Lax'
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'samesite' => 'Strict'
     ]);
 }
 

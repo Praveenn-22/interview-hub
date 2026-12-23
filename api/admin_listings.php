@@ -19,6 +19,15 @@ $qp = getListingQueryParts($pdo);
 $hasCols = $qp['hasCols'];
 $currentAdmin = getCurrentAdminUsername();
 
+function validateOfficialApplyLink($applyLink) {
+    if ($applyLink === '') return '';
+    $host = parse_url($applyLink, PHP_URL_HOST);
+    if (!in_array(strtolower((string)$host), ['freshershunt.in', 'www.freshershunt.in'], true)) {
+        return $applyLink;
+    }
+    return null;
+}
+
 switch ($method) {
     case 'GET':
         try {
@@ -47,6 +56,12 @@ switch ($method) {
         $description = trim($input['description'] ?? '');
         $skills = is_array($input['skills'] ?? null) ? $input['skills'] : [];
         $categoryId = !empty($input['categoryId']) ? (int)$input['categoryId'] : null;
+
+        $officialApplyLink = validateOfficialApplyLink($applyLink);
+        if ($officialApplyLink === null) {
+            sendJsonResponse(['error' => 'Use an official company application URL, not a third-party aggregator.'], 400);
+        }
+        $applyLink = $officialApplyLink;
 
         if (!$company || !$role || !$date || !$description) {
             sendJsonResponse(['error' => 'Company, role, interview date, and description are required.'], 400);
@@ -152,6 +167,12 @@ switch ($method) {
         $description = trim($input['description'] ?? '');
         $skills = is_array($input['skills'] ?? null) ? $input['skills'] : [];
         $categoryId = !empty($input['categoryId']) ? (int)$input['categoryId'] : null;
+
+        $officialApplyLink = validateOfficialApplyLink($applyLink);
+        if ($officialApplyLink === null) {
+            sendJsonResponse(['error' => 'Use an official company application URL, not a third-party aggregator.'], 400);
+        }
+        $applyLink = $officialApplyLink;
 
         if (!$company || !$role || !$date || !$description) {
             sendJsonResponse(['error' => 'Company, role, date, and description are required.'], 400);

@@ -116,6 +116,12 @@ function mapListingRow($row) {
     $type = $row['interview_type'] ?? ($row['type'] ?? 'online');
     $date = $row['interview_date'] ?? ($row['date'] ?? '');
     $applyLink = $row['apply_link'] ?? ($row['applyLink'] ?? ($row['link'] ?? ''));
+    if (is_string($applyLink) && $applyLink !== '') {
+        $urlHost = parse_url($applyLink, PHP_URL_HOST);
+        if (in_array(strtolower((string)$urlHost), ['freshershunt.in', 'www.freshershunt.in'], true)) {
+            $applyLink = '';
+        }
+    }
 
     return [
         'id'           => $row['id'],

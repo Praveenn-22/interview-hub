@@ -57,13 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <input id="username" name="username" type="text" autocomplete="username" required maxlength="128" value="<?= htmlspecialchars($_POST['username'] ?? 'admin') ?>"/>
       
       <label class="auth-hint" for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024" placeholder="Enter password (default: admin123)"/>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024" placeholder="Enter password"/>
       
       <button class="btn-primary" id="loginButton" type="submit">🔓 Sign in</button>
-      <div class="auth-hint" style="margin-top: 1rem;">
-        Default credentials: <strong>admin</strong> / <strong>admin123</strong><br/>
-        Connected to XAMPP MySQL database.
-      </div>
       <div style="margin-top: 1.2rem;">
         <a href="/" style="color: var(--muted); text-decoration: none; font-size: 0.8rem;">← Back to Public Website</a>
       </div>

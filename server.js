@@ -659,6 +659,16 @@ function sanitizeListing(body) {
   }
   if (!listing.type) return { error: "Interview type must be online, offline, or walkin." };
   if (listing.applyLink && !cleanUrl(listing.applyLink)) return { error: "Apply link must be a valid HTTP or HTTPS URL." };
+  if (listing.applyLink) {
+    try {
+      const applyHost = new URL(listing.applyLink).hostname.toLowerCase();
+      if (["freshershunt.in", "www.freshershunt.in"].includes(applyHost)) {
+        return { error: "Use an official company application URL, not a third-party aggregator." };
+      }
+    } catch {
+      return { error: "Apply link must be a valid HTTP or HTTPS URL." };
+    }
+  }
   if (body.skills !== undefined && !Array.isArray(body.skills)) return { error: "Skills must be a list of text values." };
   if (
     body.categoryId !== null
@@ -793,6 +803,15 @@ function mapListing(row) {
       skills = [];
     }
   }
+  let applyLink = typeof row.apply_link === "string" ? row.apply_link : "";
+  try {
+    const url = new URL(applyLink);
+    if (["freshershunt.in", "www.freshershunt.in"].includes(url.hostname.toLowerCase())) {
+      applyLink = "";
+    }
+  } catch {
+    applyLink = "";
+  }
   return {
     id: row.id,
     company: row.company,
@@ -802,7 +821,7 @@ function mapListing(row) {
     location: row.location,
     experience: row.experience,
     salary: row.salary,
-    applyLink: row.apply_link,
+    applyLink,
     description: row.description,
     skills: Array.isArray(skills) ? skills : [],
     categoryId: row.category_id,
@@ -1047,6 +1066,46 @@ app.delete("/api/user/saved-listings/:id", checkSameOrigin, requireUser, async (
   }
 });
 
+async function ensureQuestionTables() {
+  try {
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS categories (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        name VARCHAR(120) NOT NULL,
+        slug VARCHAR(140) NOT NULL,
+        category_type ENUM('listing', 'question') NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uq_categories_type_slug (category_type, slug),
+        UNIQUE KEY uq_categories_type_name (category_type, name)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+  } catch (error) {
+    console.warn("Question category table check failed:", error.message);
+  }
+  try {
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS questions (
+        id CHAR(36) NOT NULL,
+        category_id BIGINT UNSIGNED NOT NULL,
+        question TEXT NOT NULL,
+        answer MEDIUMTEXT NOT NULL,
+        difficulty ENUM('beginner', 'intermediate', 'advanced') NOT NULL DEFAULT 'beginner',
+        is_published BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        KEY idx_questions_category_published (category_id, is_published),
+        CONSTRAINT fk_questions_category FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE RESTRICT
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+  } catch (error) {
+    console.warn("Question table check failed:", error.message);
+  }
+}
+
+ensureQuestionTables().catch(() => {});
+
 async function ensureAdminTables() {
   try {
     await pool.execute(`
@@ -1247,9 +1306,10 @@ app.get("/api/questions", async (request, response, next) => {
       `SELECT COUNT(*) AS total FROM questions q WHERE ${where.join(" AND ")}`,
       values
     );
+    const offset = (page - 1) * pageSize;
     const [rows] = await pool.execute(
-      `${QUESTION_SELECT} WHERE ${where.join(" AND ")} ORDER BY q.created_at DESC LIMIT ? OFFSET ?`,
-      [...values, pageSize, (page - 1) * pageSize]
+      `${QUESTION_SELECT} WHERE ${where.join(" AND ")} ORDER BY q.created_at DESC LIMIT ${pageSize} OFFSET ${offset}`,
+      values
     );
     response.json({ questions: rows.map(mapQuestion), total: Number(countRows[0].total), page, pageSize });
   } catch (error) {
@@ -1806,15 +1866,37 @@ app.delete("/api/admin/categories/:id", checkSameOrigin, requireAdmin, async (re
   }
 });
 
-app.post("/api/contact", checkSameOrigin, contactLimiter, async (request, response) => {
-  const name = text(request.body && request.body.name, 120);
+app.post("/api/contact", checkSameOrigin, contactLimiter, async (request, response, next) => {
+  const name = text(request.body && request.body.name, 160);
   const email = text(request.body && request.body.email, 254).toLowerCase();
   const subject = text(request.body && request.body.subject, 160) || "General Enquiry";
-  const message = text(request.body && request.body.message, 4000);
+  const message = text(request.body && request.body.message, 5000);
 
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
     response.status(400).json({ error: "Name, a valid email address, and message are required." });
     return;
+  }
+
+  let savedToDatabase = false;
+  try {
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS contact_messages (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        name VARCHAR(160) NOT NULL,
+        email VARCHAR(254) NOT NULL,
+        subject VARCHAR(160) NOT NULL DEFAULT '',
+        message TEXT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    await pool.execute(
+      "INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)",
+      [name, email, subject, message]
+    );
+    savedToDatabase = true;
+  } catch (dbError) {
+    console.warn("Contact DB persistence failed:", dbError && dbError.message ? dbError.message : dbError);
   }
 
   let deliveredViaWebhook = false;
@@ -1839,28 +1921,31 @@ app.post("/api/contact", checkSameOrigin, contactLimiter, async (request, respon
     }
   }
 
+  if (!savedToDatabase && !deliveredViaWebhook) {
+    response.status(503).json({
+      error: "Could not save your message right now. Please email codeloop9563@gmail.com directly."
+    });
+    return;
+  }
+
   console.info("Contact submission received:", {
     name,
     email,
     subject,
     messageLength: message.length,
+    savedToDatabase,
     deliveredViaWebhook,
     submittedAt: new Date().toISOString()
   });
 
-  if (deliveredViaWebhook) {
-    response.status(200).json({
-      submitted: true,
-      deliveredViaWebhook: true,
-      message: "Thank you. Your message has been submitted to the CodeLoop team."
-    });
-    return;
-  }
-
-  response.status(200).json({
+  response.status(201).json({
+    received: true,
     submitted: true,
-    deliveredViaWebhook: false,
-    message: "Your enquiry has been logged on our server. For a guaranteed direct reply within 24–48 hours, please also email codeloop9563@gmail.com."
+    savedToDatabase,
+    deliveredViaWebhook,
+    message: deliveredViaWebhook
+      ? "Thank you. Your message has been received by the CodeLoop team."
+      : "Thank you. Your message has been saved for the CodeLoop team. For urgent enquiries, you can also email codeloop9563@gmail.com."
   });
 });
 

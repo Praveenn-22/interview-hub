@@ -287,13 +287,6 @@ function initializeDatabaseSchema($pdo) {
         }
     }
 
-    // Seed default Admin if empty (username: admin, password: admin123)
-    $adminCount = $pdo->query("SELECT COUNT(*) FROM admins")->fetchColumn();
-    if ($adminCount == 0) {
-        $adminHash = password_hash('admin123', PASSWORD_BCRYPT, ['cost' => 12]);
-        $pdo->prepare("INSERT INTO admins (username, password_hash, email) VALUES (?, ?, ?)")
-            ->execute(['admin', $adminHash, 'admin@interviewedge.com']);
-    }
 
     // Seed initial interview listings if empty
     $interviewCount = $pdo->query("SELECT COUNT(*) FROM interviews")->fetchColumn();

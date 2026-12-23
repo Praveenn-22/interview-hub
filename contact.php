@@ -11,8 +11,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $subject = trim($_POST['cSubject'] ?? '');
     $msg = trim($_POST['cMsg'] ?? '');
 
-    if ($name && $email && $msg) {
-        $sentSuccess = true;
+    if ($name && filter_var($email, FILTER_VALIDATE_EMAIL) && $msg) {
+        try {
+            $pdo = getDB();
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS contact_messages (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    name VARCHAR(160) NOT NULL,
+                    email VARCHAR(254) NOT NULL,
+                    subject VARCHAR(160) NOT NULL DEFAULT '',
+                    message TEXT NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            ");
+            $stmt = $pdo->prepare("INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)");
+            $stmt->execute([mb_substr($name, 0, 160), mb_substr($email, 0, 254), mb_substr($subject, 0, 160), mb_substr($msg, 0, 5000)]);
+            $sentSuccess = true;
+        } catch (Exception $e) {
+            error_log("Contact form submission failed: " . $e->getMessage());
+        }
     }
 }
 ?>

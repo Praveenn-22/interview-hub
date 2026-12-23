@@ -108,9 +108,6 @@ INSERT IGNORE INTO `categories` (`id`, `name`, `slug`, `category_type`) VALUES
 (7, 'Technical Java', 'technical-java', 'question'),
 (8, 'Aptitude & Reasoning', 'aptitude-reasoning', 'question');
 
--- Seed Admin (Default credentials: admin / admin123)
-INSERT IGNORE INTO `admins` (`id`, `username`, `password_hash`, `email`) VALUES
-(1, 'admin', '$2y$12$R.v/X9pQzS9.p8u6fS2m9.4uN2J3QGz2qK5T7s8w0p1L4g6j2eOeq', 'admin@interviewedge.com');
 
 -- Seed Sample Live Interview Listings
 INSERT IGNORE INTO `interviews` (`id`, `company`, `role`, `interview_type`, `interview_date`, `location`, `experience`, `salary`, `apply_link`, `description`, `skills`, `category_id`) VALUES

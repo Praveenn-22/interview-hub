@@ -44,7 +44,7 @@ async function login() {
 test("admin page and API routes reject requests without a JWT", async () => {
   const page = await request("/admin.html", { redirect: "manual" });
   assert.equal(page.status, 302);
-  assert.equal(page.headers.get("location"), "/admin-login.html");
+  assert.equal(page.headers.get("location"), "/admin-login");
 
   for (const route of ["/api/admin/listings", "/api/admin/questions", "/api/admin/categories", "/api/admin/users"]) {
     const response = await request(route);
@@ -57,7 +57,7 @@ test("admin page and API routes reject requests without a JWT", async () => {
   assert.equal(savedListings.status, 401);
   const userPage = await request("/dashboard", { redirect: "manual" });
   assert.equal(userPage.status, 302);
-  assert.equal(userPage.headers.get("location"), "/user-login.html");
+  assert.equal(userPage.headers.get("location"), "/user-login");
 });
 
 test("server configuration and source files are not served as static assets", async () => {
@@ -152,6 +152,8 @@ test("admin listings are read from interviews without requiring categories", asy
       skills: [],
       categoryId: null,
       categoryName: null,
+      createdBy: "admin",
+      updatedBy: null,
       createdAt: "2026-10-25 00:00:00",
       updatedAt: "2026-10-25 00:00:00"
     });
